@@ -1,0 +1,6 @@
+.root {
+  color: var(--paragraph-color, var(--text));
+  font-size: var(--paragraph-size, 1rem);
+  line-height: var(--paragraph-line-height, 1.5);
+  letter-spacing: var(--paragraph-tracking, normal);
+}

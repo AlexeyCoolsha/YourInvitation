@@ -1,0 +1,81 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.eyebrow {
+  --paragraph-size: 0.9375rem;
+  --paragraph-line-height: 22px;
+  --paragraph-tracking: 0.1em;
+  --paragraph-color: #bda590;
+  text-transform: uppercase;
+  margin-block-start: 3px;
+}
+
+.heading {
+  --heading-size: clamp(2.625rem, 4.445vw, 4rem);
+  --heading-line-height: 1.0625;
+  --heading-tracking: -0.013em;
+  --heading-color: #111;
+  margin-block-start: 13px;
+}
+
+.description {
+  --paragraph-size: 1.125rem;
+  --paragraph-line-height: 28px;
+  --paragraph-color: #6e6962;
+  max-inline-size: 440px;
+  margin-block-start: 20px;
+}
+
+.cta {
+  --button-background-color: #2a2928;
+  --button-color: #fcfaf6;
+  --text-h-hover: #1a1a1a;
+  --text-h-active: #111;
+  min-block-size: 48px;
+  min-inline-size: 200px;
+  margin-block-start: 40px;
+}
+
+.caption {
+  --paragraph-size: 0.875rem;
+  --paragraph-line-height: 20px;
+  --paragraph-color: #99928a;
+  margin-block-start: 12px;
+}
+
+@media (max-width: 830px) {
+  .eyebrow {
+    --paragraph-size: 0.75rem;
+    --paragraph-line-height: 18px;
+    margin-block-start: 5px;
+  }
+
+  .heading {
+    --heading-size: clamp(1.75rem, calc(12.5vw - 0.671875rem), 2.375rem);
+    --heading-line-height: 1.079;
+    margin-block-start: 13px;
+  }
+
+  .description {
+    --paragraph-size: 0.9375rem;
+    --paragraph-line-height: 23px;
+    max-inline-size: 311px;
+    margin-block-start: 24px;
+  }
+
+  .root .cta {
+    min-block-size: 40px;
+    min-inline-size: 170px;
+    padding-block: 8px;
+    margin-block-start: 14px;
+  }
+
+  .caption {
+    --paragraph-size: 0.625rem;
+    --paragraph-line-height: 14px;
+    margin-block-start: 8px;
+  }
+}
