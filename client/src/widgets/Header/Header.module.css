@@ -1,0 +1,25 @@
+.root {
+  inline-size: 100%;
+  padding-block: 20px;
+}
+
+.inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+
+@media (max-width: 830px) {
+  .root {
+    padding-block: 24px;
+  }
+
+  .inner {
+    justify-content: center;
+  }
+
+  .inner .orderAction {
+    display: none;
+  }
+}

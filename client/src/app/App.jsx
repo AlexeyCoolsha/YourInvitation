@@ -1,29 +1,34 @@
-import './App.css';
 import { Routes, Route } from 'react-router';
+import { siteRoutes } from '@s/config/siteRoutes';
 
-import Header from '../widgets/Header/Header';
 import PageTitle from '../shared/lib/page-title/PageTitle';
-import Container from '../shared/ui/Container/Container';
+import SiteLayout from './layouts/SiteLayout/SiteLayout';
+import RouteViewport from './router/RouteViewport/RouteViewport';
 
 import HomePage from '../pages/home/ui/HomePage';
 import TemplatesPage from '../pages/templates/ui/TemplatesPage';
 import AboutPage from '../pages/about/ui/AboutPage';
 import ContactsPage from '../pages/contacts/ui/ContactsPage';
 
+const pages = { home: HomePage, templates: TemplatesPage, about: AboutPage, contacts: ContactsPage };
+
+function renderPage(location) {
+  return (
+    <Routes location={location}>
+      {siteRoutes.map(({ id, path }) => {
+        const Page = pages[id];
+        return <Route key={id} path={path} element={<Page />} />;
+      })}
+    </Routes>
+  );
+}
+
 function App() {
   return (
-    <>
-      <Container>
-        <Header />
-        <PageTitle />
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/templates" element={<TemplatesPage />} />
-          <Route path="/about" element={<AboutPage />} />
-          <Route path="/contacts" element={<ContactsPage />} />
-        </Routes>
-      </Container>
-    </>
+    <SiteLayout>
+      <PageTitle />
+      <RouteViewport renderPage={renderPage} />
+    </SiteLayout>
   );
 }
 

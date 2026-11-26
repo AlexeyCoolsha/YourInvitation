@@ -1,0 +1,32 @@
+:root {
+  --motion-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-duration-fast: 150ms;
+  --motion-duration-micro: 200ms;
+  --motion-duration-lift: 300ms;
+  --motion-duration-stagger: 800ms;
+  --motion-duration-fade-up: 850ms;
+  --motion-duration-blur: 950ms;
+  --motion-duration-page: 520ms;
+  --motion-page-offset: 40px;
+  --motion-stagger-step: 120ms;
+  --motion-stagger-grid-step: 100ms;
+  --motion-stagger-max-delay: 360ms;
+  --motion-reveal-offset: 28px;
+  --motion-reveal-blur: 4px;
+  --motion-lift-offset: -4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-duration-fast: 0ms;
+    --motion-duration-micro: 0ms;
+    --motion-duration-lift: 0ms;
+    --motion-duration-stagger: 0ms;
+    --motion-duration-fade-up: 0ms;
+    --motion-duration-blur: 0ms;
+    --motion-duration-page: 0ms;
+    --motion-stagger-step: 0ms;
+    --motion-stagger-grid-step: 0ms;
+    --motion-stagger-max-delay: 0ms;
+  }
+}

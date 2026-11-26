@@ -1,0 +1,22 @@
+.root {
+  display: flex;
+  gap: 44px;
+}
+
+@media (max-width: 830px) {
+  .root {
+    --nav-base-height: var(--mobile-nav-height, 53px);
+    --nav-safe-area: var(--mobile-nav-safe-area, env(safe-area-inset-bottom, 0px));
+
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: minmax(44px, 1fr);
+    gap: 0;
+    box-sizing: border-box;
+    min-block-size: var(--mobile-nav-total-height, calc(var(--nav-base-height) + var(--nav-safe-area)));
+    padding-inline: max(8px, env(safe-area-inset-left, 0px)) max(8px, env(safe-area-inset-right, 0px));
+    padding-block-end: var(--nav-safe-area);
+    background: var(--bg-secondary, #fcfaf6);
+    box-shadow: 0 -1px 0 var(--border, #ded6cc);
+  }
+}

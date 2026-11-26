@@ -1,6 +1,6 @@
 import './Button.css';
 
-function Button({ as: Component = 'button', variant = 'primary', rounded='none', className = '', children, ...props }) {
+function Button({ as: Component = 'button', variant = 'primary', rounded = 'none', className = '', children, ...props }) {
   const combinedClassName = [
     'button',
     `button--${variant}`,

@@ -17,9 +17,11 @@
     font-weight: 400;
     padding: 12px 26px;
     border-radius: 2px;
-    transition: 0.2s;
-    &:hover {
-      background-color: var(--text-h-hover);
+    transition: background-color var(--motion-duration-micro) var(--motion-ease-out);
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        background-color: var(--text-h-hover);
+      }
     }
     &:active {
       background-color: var(--text-h-active);
@@ -48,7 +50,7 @@
       background: var(--accent);
 
       transform: scaleX(0);
-      transition: transform 0.2s ease;
+      transition: transform var(--motion-duration-micro) var(--motion-ease-out);
     }
     &:hover::after,
     &.active::after {

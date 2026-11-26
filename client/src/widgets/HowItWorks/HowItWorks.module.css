@@ -1,0 +1,42 @@
+.root {
+  padding: 35px 24px 57px;
+}
+
+.heading {
+  --section-heading-gap: 3px;
+  --section-eyebrow-line-height: 22px;
+  --section-eyebrow-tracking: 0.01em;
+  --section-eyebrow-transform: uppercase;
+  --heading-size: 2.625rem;
+  --heading-line-height: 50px;
+  --heading-tracking: -0.01em;
+}
+
+.steps {
+  max-inline-size: 1128px;
+  margin: 34px auto 0;
+  /* The desktop timeline has a one-pixel optical offset in the reference. */
+  position: relative;
+  inset-inline-start: 1px;
+}
+
+@media (max-width: 830px) {
+  .root {
+    padding: 32px 25px 24px;
+  }
+
+  .heading {
+    --section-heading-gap: 0px;
+    --section-eyebrow-size: 0.75rem;
+    --section-eyebrow-line-height: 18px;
+    --section-eyebrow-tracking: 0.094em;
+    --heading-size: 1.625rem;
+    --heading-line-height: 31px;
+  }
+
+  .steps {
+    max-inline-size: 420px;
+    margin-block-start: 20px;
+    inset-inline-start: auto;
+  }
+}

@@ -1,0 +1,21 @@
+@media (max-width: 830px) {
+  .root {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    block-size: 100vh;
+    block-size: 100dvh;
+  }
+
+  .scrollport {
+    min-block-size: 0;
+    min-inline-size: 0;
+    overflow: hidden auto;
+    overscroll-behavior-y: none;
+    overflow-anchor: none;
+    scroll-behavior: auto;
+  }
+
+  .scrollport[data-route-scroll-reset] {
+    overflow-y: hidden;
+  }
+}

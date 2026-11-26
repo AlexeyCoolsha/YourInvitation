@@ -1,17 +1,14 @@
-import './Logo.css';
-import logoImg from '@sas/images/logo.svg';
+import { Link } from 'react-router';
+import logoImg from '@sas/images/logo-mark.webp';
 import logoTextImg from '@sas/images/logo-text.svg';
-import Button from '../Button/Button';
-import { NavLink } from 'react-router';
+import './Logo.css';
 
 function Logo() {
   return (
-    <Button as={NavLink} to="/" variant="transparent">
-      <div className="logo">
-        <img src={logoImg} alt="Логотип" className="logo__image" />
-        <img src={logoTextImg} alt="Текстовый логотип" className="logo__image--text" />
-      </div>
-    </Button>
+    <Link className="logo" to="/" aria-label="Твоё приглашение — главная">
+      <img src={logoImg} width="37" height="48" alt="" className="logo__image" />
+      <img src={logoTextImg} width="80" height="5" alt="" className="logo__image--text" />
+    </Link>
   );
 }
 

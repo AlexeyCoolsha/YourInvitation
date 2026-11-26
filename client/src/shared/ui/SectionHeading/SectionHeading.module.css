@@ -1,0 +1,13 @@
+.root {
+  display: grid;
+  gap: var(--section-heading-gap, 4px);
+  text-align: var(--section-heading-align, center);
+}
+
+.eyebrow {
+  --paragraph-color: var(--section-eyebrow-color, var(--accent));
+  --paragraph-size: var(--section-eyebrow-size, 0.9375rem);
+  --paragraph-line-height: var(--section-eyebrow-line-height, 1.5);
+  --paragraph-tracking: var(--section-eyebrow-tracking, 0.06em);
+  text-transform: var(--section-eyebrow-transform, none);
+}

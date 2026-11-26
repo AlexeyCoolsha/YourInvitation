@@ -9,6 +9,12 @@ html {
   scroll-behavior: smooth;
 }
 
+@media (min-width: 831px) and (pointer: fine) {
+  html {
+    scrollbar-gutter: stable;
+  }
+}
+
 body {
   min-width: 320px;
   min-height: 100vh;
@@ -25,6 +31,29 @@ body {
 #root {
   min-height: 100vh;
   isolation: isolate;
+}
+
+@media (max-width: 830px) {
+  html {
+    --mobile-nav-height: 53px;
+    --mobile-nav-safe-area: env(safe-area-inset-bottom, 0px);
+    --mobile-nav-total-height: calc(var(--mobile-nav-height) + var(--mobile-nav-safe-area));
+    overscroll-behavior: none;
+  }
+
+  html,
+  body,
+  #root {
+    min-block-size: 0;
+    block-size: 100%;
+    overflow: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
 
 /* ========================================

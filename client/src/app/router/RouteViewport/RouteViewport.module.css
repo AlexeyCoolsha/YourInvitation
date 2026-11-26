@@ -1,0 +1,72 @@
+.root {
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+  overflow-anchor: none;
+}
+
+.pending {
+  position: absolute;
+  inset: 0 0 auto;
+  block-size: 0;
+  overflow: clip;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.outgoing {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: clip;
+  clip-path: inset(var(--route-clip-top, 0px) 0 var(--mobile-nav-total-height, 0px));
+  pointer-events: none;
+}
+
+.outgoing > .surface {
+  position: absolute;
+  top: var(--route-old-y);
+  left: var(--route-old-x);
+  width: var(--route-old-width);
+}
+
+@media (max-width: 830px) {
+  .outgoing {
+    position: absolute;
+    inset: var(--route-layer-top, 0px) 0 auto;
+    block-size: var(--route-layer-height, 0px);
+    clip-path: inset(var(--route-clip-top, 0px) 0 0);
+  }
+}
+
+.loading {
+  padding: 24px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .surface[data-route-direction='forward'] {
+    --route-shift: var(--motion-page-offset);
+  }
+
+  .surface[data-route-direction='backward'] {
+    --route-shift: calc(-1 * var(--motion-page-offset));
+  }
+
+  .surface[data-route-motion='enter'] {
+    animation: enterPage var(--motion-duration-page) var(--motion-ease-out) both;
+  }
+
+  .surface[data-route-motion='exit'] {
+    animation: exitPage var(--motion-duration-page) var(--motion-ease-out) both;
+  }
+}
+
+@keyframes enterPage {
+  from { opacity: 0; translate: var(--route-shift) 0; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@keyframes exitPage {
+  from { opacity: 1; translate: 0 0; }
+  to { opacity: 0; translate: calc(-1 * var(--route-shift)) 0; }
+}

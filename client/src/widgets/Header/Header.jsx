@@ -1,31 +1,18 @@
-import React from 'react';
-import './Header.css';
-import Logo from '../../shared/ui/Logo/Logo';
+import { Link } from 'react-router';
 import Button from '@su/Button/Button';
-import Wrapper from '../../shared/ui/Wrapper/Wrapper';
-import { NavLink } from 'react-router';
+import Logo from '@su/Logo/Logo';
+import Wrapper from '@su/Wrapper/Wrapper';
+import HeaderNavigation from './HeaderNavigation/HeaderNavigation';
+import styles from './Header.module.css';
 
-function Header() {
+function Header({ showNavigation = true }) {
   return (
-    <header className="header">
+    <header className={styles.root}>
       <Wrapper>
-        <div className="header__inner">
-          <Logo></Logo>
-          <nav className="header__navigation">
-            <Button as={NavLink} to="/" variant="header-link">
-              главная
-            </Button>
-            <Button as={NavLink} to="/templates" variant="header-link">
-              шаблоны
-            </Button>
-            <Button as={NavLink} to="/about" variant="header-link">
-              о проекте
-            </Button>
-            <Button as={NavLink} to="/contacts" variant="header-link">
-              контакты
-            </Button>
-          </nav>
-          <Button as={NavLink} to="/contacts" id="header-order-button">
+        <div className={styles.inner}>
+          <Logo />
+          {showNavigation && <HeaderNavigation />}
+          <Button as={Link} to="/contacts" className={styles.orderAction}>
             заказать приглашение
           </Button>
         </div>

@@ -1,13 +1,9 @@
 .root {
+  position: relative;
+  isolation: isolate;
   min-block-size: 627px;
   padding: 54px clamp(24px, 8.333vw, 120px) 60px;
-  background: #e1d7cd url('@sas/images/hero-background-desktop.webp') center / cover no-repeat;
-}
-
-@media (min-width: 831px) and (max-width: 1199px) {
-  .root {
-    background-position: 32% center;
-  }
+  background-color: #e1d7cd;
 }
 
 @media (max-width: 830px) {
@@ -18,7 +14,5 @@
     width: calc(100% - 40px);
     padding: 14px 17px 40px;
     border-radius: 18px;
-    background-image: url('@sas/images/hero-background-mobile.webp');
-    background-position: center bottom;
   }
 }

@@ -1,0 +1,26 @@
+.root {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.root img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+@media (min-width: 831px) and (max-width: 1199px) {
+  .root img {
+    object-position: 32% center;
+  }
+}
+
+@media (max-width: 830px) {
+  .root img {
+    object-position: center bottom;
+  }
+}

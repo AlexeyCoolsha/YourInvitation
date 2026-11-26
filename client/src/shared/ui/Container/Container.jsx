@@ -1,8 +1,8 @@
 import './Container.css';
 
-function Container({ children, ...props }) {
+function Container({ className, children, ...props }) {
   return (
-    <div className="container" {...props}>
+    <div {...props} className={['container', className].filter(Boolean).join(' ')}>
       {children}
     </div>
   );
