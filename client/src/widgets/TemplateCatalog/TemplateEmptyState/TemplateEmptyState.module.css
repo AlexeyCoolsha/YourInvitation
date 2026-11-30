@@ -1,0 +1,16 @@
+.root {
+  display: grid;
+  min-block-size: 247px;
+  align-content: center;
+  justify-items: center;
+  gap: 12px;
+  padding: 32px 24px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--bg-secondary);
+  text-align: center;
+}
+
+.root > p {
+  max-inline-size: 440px;
+}

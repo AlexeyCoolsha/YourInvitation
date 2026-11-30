@@ -1,0 +1,60 @@
+.root {
+  display: inline-flex;
+  min-block-size: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px 24px;
+  border: 1px solid var(--accent);
+  border-radius: 16px;
+  background: transparent;
+  color: var(--text-tab);
+  font-size: 0.875rem;
+  line-height: 22px;
+  cursor: pointer;
+  transition:
+    color var(--motion-duration-micro) var(--motion-ease-out),
+    border-color var(--motion-duration-micro) var(--motion-ease-out),
+    background-color var(--motion-duration-micro) var(--motion-ease-out);
+}
+
+.root[aria-pressed='true'] {
+  border-color: var(--text-h);
+  background: var(--text-h);
+  color: var(--bg-secondary);
+}
+
+.icon {
+  inline-size: 14px;
+  block-size: 14px;
+  flex: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .root:not([aria-pressed='true']):hover {
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+  }
+}
+
+@media (max-width: 830px) {
+  .root {
+    min-block-size: 38px;
+    padding: 8px 17px;
+    border-radius: 14px;
+    font-size: 0.75rem;
+    line-height: 20px;
+  }
+
+  .icon {
+    inline-size: 12px;
+    block-size: 12px;
+  }
+}
+
+@media (pointer: coarse) {
+  .root {
+    min-block-size: 44px;
+  }
+}

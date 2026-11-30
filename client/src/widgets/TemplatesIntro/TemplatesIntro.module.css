@@ -1,0 +1,51 @@
+.root {
+  position: relative;
+  isolation: isolate;
+  min-block-size: 260px;
+  padding: 36px clamp(24px, 14.722vw, 212px) 40px;
+  background: #dfd1c3;
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  inline-size: 100%;
+  block-size: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+}
+
+.heading {
+  --heading-size: 4rem;
+  --heading-line-height: 76px;
+  --heading-tracking: -0.01em;
+}
+
+.description {
+  --paragraph-size: 1.25rem;
+  --paragraph-line-height: 30px;
+  max-inline-size: 390px;
+  margin-block-start: 20px;
+}
+
+@media (max-width: 830px) {
+  .root {
+    min-block-size: 168px;
+    margin-inline: 20px;
+    padding: 36px 24px 20px;
+    border-radius: 14px;
+  }
+
+  .heading {
+    --heading-size: 2.125rem;
+    --heading-line-height: 40px;
+  }
+
+  .description {
+    --paragraph-size: 0.875rem;
+    --paragraph-line-height: 21px;
+    max-inline-size: 270px;
+    margin-block-start: 14px;
+  }
+}

@@ -1,0 +1,40 @@
+.root {
+  min-inline-size: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--bg-secondary);
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-block-size: 55px;
+  padding: 4px 16px 0;
+  border-block-start: 1px solid var(--border);
+}
+
+.name {
+  --heading-size: 1.125rem;
+  --heading-line-height: 1.15;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.name a:focus-visible {
+  outline-offset: 2px;
+}
+
+@media (max-width: 830px) {
+  .footer {
+    gap: 6px;
+    min-block-size: 31px;
+    padding: 0 10px;
+  }
+
+  .name {
+    --heading-size: 0.9375rem;
+  }
+}

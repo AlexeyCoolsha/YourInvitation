@@ -1,0 +1,33 @@
+.root {
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  aspect-ratio: 300 / 383;
+  background: #f1ebe4;
+}
+
+.phone {
+  --phone-width: min(190px, 63.333%);
+}
+
+.image {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+.photo {
+  block-size: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+@media (max-width: 830px) {
+  .root {
+    aspect-ratio: 167 / 214;
+  }
+
+  .phone {
+    --phone-width: min(106px, 63.473%);
+  }
+}

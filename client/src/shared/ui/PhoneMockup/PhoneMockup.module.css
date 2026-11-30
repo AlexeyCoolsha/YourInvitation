@@ -1,0 +1,24 @@
+.frame {
+  position: relative;
+  inline-size: var(--phone-width, 190px);
+  max-inline-size: 100%;
+  aspect-ratio: 941 / 1672;
+}
+
+.screen {
+  position: absolute;
+  /* Screen bounds in the source PNG, including a small overlap under its rim. */
+  inset: 4.25% 12.3% 4.65%;
+  overflow: hidden;
+  border-radius: 15% / 7%;
+  background: var(--phone-screen-background, var(--bg));
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  pointer-events: none;
+}

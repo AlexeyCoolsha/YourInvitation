@@ -1,7 +1,11 @@
+import TemplatesIntro from '@/widgets/TemplatesIntro/TemplatesIntro';
+import TemplateCatalog from '@/widgets/TemplateCatalog/TemplateCatalog';
+
 function TemplatesPage() {
   return (
     <main>
-      <h1>Твоё приглашение - Шаблоны</h1>
+      <TemplatesIntro />
+      <TemplateCatalog />
     </main>
   );
 }

@@ -1,0 +1,13 @@
+.root {
+  --paragraph-color: var(--text-h);
+  --paragraph-size: 1.125rem;
+  --paragraph-line-height: 1.25;
+  flex: none;
+  white-space: nowrap;
+}
+
+@media (max-width: 830px) {
+  .root {
+    --paragraph-size: 0.8125rem;
+  }
+}
