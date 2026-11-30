@@ -1,7 +1,13 @@
+import AboutIntro from '@/widgets/AboutIntro/AboutIntro';
+import ProjectStory from '@/widgets/ProjectStory/ProjectStory';
+import ProjectValues from '@/widgets/ProjectValues/ProjectValues';
+
 function AboutPage() {
   return (
     <main>
-      <h1>Твоё приглашение - О проекте</h1>
+      <AboutIntro />
+      <ProjectStory />
+      <ProjectValues />
     </main>
   );
 }

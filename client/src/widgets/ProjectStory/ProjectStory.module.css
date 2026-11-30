@@ -1,0 +1,70 @@
+.root {
+  background: transparent;
+}
+
+.inner {
+  display: grid;
+  grid-template-columns: minmax(0, 540px) minmax(0, 564px);
+  align-items: center;
+  gap: 64px;
+  max-inline-size: 1168px;
+  min-block-size: 420px;
+  margin-inline: auto;
+}
+
+.image {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 14px;
+}
+
+.heading {
+  --heading-size: 48px;
+  --heading-line-height: 58px;
+  margin-block-end: 20px;
+}
+
+.paragraph {
+  --paragraph-size: 17px;
+  --paragraph-line-height: 27px;
+}
+
+.paragraph + .paragraph {
+  margin-block-start: 20px;
+}
+
+@media (min-width: 831px) and (max-width: 1240px) {
+  .inner {
+    padding: 24px;
+    gap: 32px;
+  }
+}
+
+@media (max-width: 830px) {
+  .inner {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 20px;
+    min-block-size: 0;
+    padding-inline: 20px;
+  }
+
+  .heading {
+    --heading-size: 32px;
+    --heading-line-height: 38px;
+    margin-block-end: 16px;
+  }
+
+  .paragraph {
+    --paragraph-size: 14px;
+    --paragraph-line-height: 22px;
+  }
+
+  .paragraph + .paragraph {
+    margin-block-start: 18px;
+  }
+}

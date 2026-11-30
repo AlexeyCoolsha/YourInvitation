@@ -1,0 +1,89 @@
+.root {
+  max-inline-size: 1168px;
+  margin-inline: auto;
+  padding-block: 76px 80px;
+}
+
+.heading {
+  --heading-size: 48px;
+  --heading-line-height: 58px;
+  margin-block-end: 24px;
+  text-align: center;
+}
+
+.list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.card {
+  --heading-color: var(--text);
+  --paragraph-color: var(--text);
+  background: var(--bg-secondary);
+  min-block-size: 220px;
+  padding: 20px 26px 16px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  text-align: center;
+}
+
+.cardTitle {
+  --heading-size: 26px;
+  --heading-line-height: 32px;
+  margin-block-end: 12px;
+}
+
+.description {
+  --paragraph-size: 15px;
+  --paragraph-line-height: 23px;
+}
+
+@media (min-width: 831px) and (max-width: 1240px) {
+  .root {
+    padding-inline: 24px;
+  }
+  .list {
+    gap: 20px;
+  }
+  .card {
+    padding-inline: 18px;
+  }
+}
+
+@media (max-width: 830px) {
+  .root {
+    padding: 36px 20px 24px;
+  }
+
+  .heading {
+    --heading-size: 32px;
+    --heading-line-height: 38px;
+    margin-block-end: 16px;
+  }
+
+  .list {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .card {
+    min-block-size: 127px;
+    padding: 19px 24px;
+    text-align: start;
+  }
+
+  .cardTitle {
+    --heading-size: 20px;
+    --heading-line-height: 24px;
+    margin-block-end: 3px;
+  }
+
+  .description {
+    --paragraph-size: 10px;
+    --paragraph-line-height: 15px;
+  }
+}

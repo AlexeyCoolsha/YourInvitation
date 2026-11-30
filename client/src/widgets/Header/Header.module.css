@@ -11,6 +11,10 @@
 }
 
 @media (max-width: 830px) {
+  .hideOnMobile {
+    display: none;
+  }
+
   .root {
     padding-block: 24px;
   }

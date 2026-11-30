@@ -5,9 +5,9 @@ import Wrapper from '@su/Wrapper/Wrapper';
 import HeaderNavigation from './HeaderNavigation/HeaderNavigation';
 import styles from './Header.module.css';
 
-function Header({ showNavigation = true }) {
+function Header({ showNavigation = true, hideOnMobile = false }) {
   return (
-    <header className={styles.root}>
+    <header className={[styles.root, hideOnMobile && styles.hideOnMobile].filter(Boolean).join(' ')}>
       <Wrapper>
         <div className={styles.inner}>
           <Logo />

@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { useLocation } from 'react-router';
 import Container from '@su/Container/Container';
 import { mobileLayoutQuery, siteScrollportId } from '@s/lib/site-scroll/scrollport';
 import Header from '@/widgets/Header/Header';
@@ -16,10 +17,12 @@ const isServerMobile = () => false;
 
 function SiteLayout({ children }) {
   const mobile = useSyncExternalStore(subscribeToLayout, isMobile, isServerMobile);
+  const { pathname } = useLocation();
+  const isAboutPage = pathname.replace(/\/+$/, '') === '/about';
   return (
     <Container className={styles.root}>
       <div id={siteScrollportId} className={styles.scrollport}>
-        <Header showNavigation={!mobile} />
+        <Header showNavigation={!mobile} hideOnMobile={isAboutPage} />
         {children}
       </div>
       {mobile && <HeaderNavigation />}
