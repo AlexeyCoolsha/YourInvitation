@@ -2,11 +2,12 @@ import Heading from '@su/Heading/Heading';
 import Paragraph from '@su/Paragraph/Paragraph';
 import styles from './ContactOverview.module.css';
 
-// Profile URLs must be supplied by the site owner; do not invent recipient accounts.
+// Temporary links lead to the platforms, not invented recipient accounts.
+// Replace them with the owner's profiles through VITE_CONTACT_*_URL.
 const networks = [
-  { label: 'Telegram', url: import.meta.env.VITE_CONTACT_TELEGRAM_URL, host: 't.me' },
-  { label: 'ВКонтакте', url: import.meta.env.VITE_CONTACT_VK_URL, host: 'vk.com' },
-  { label: 'Instagram', url: import.meta.env.VITE_CONTACT_INSTAGRAM_URL, host: 'www.instagram.com' },
+  { label: 'Telegram', url: import.meta.env.VITE_CONTACT_TELEGRAM_URL || 'https://t.me/', host: 't.me' },
+  { label: 'ВКонтакте', url: import.meta.env.VITE_CONTACT_VK_URL || 'https://vk.com/', host: 'vk.com' },
+  { label: 'Instagram', url: import.meta.env.VITE_CONTACT_INSTAGRAM_URL || 'https://www.instagram.com/', host: 'www.instagram.com' },
 ];
 function profileUrl(value, host) {
   try { const url = new URL(value); return url.protocol === 'https:' && url.hostname === host && !url.username && !url.password ? url.href : ''; }

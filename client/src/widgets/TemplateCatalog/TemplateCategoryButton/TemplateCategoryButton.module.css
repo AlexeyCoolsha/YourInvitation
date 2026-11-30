@@ -6,7 +6,7 @@
   gap: 4px;
   padding: 8px 24px;
   border: 1px solid var(--accent);
-  border-radius: 16px;
+  border-radius: 999px;
   background: transparent;
   color: var(--text-tab);
   font-size: 0.875rem;
@@ -28,8 +28,8 @@
   inline-size: 14px;
   block-size: 14px;
   flex: none;
-  stroke: currentColor;
-  stroke-width: 1.2;
+  background-color: currentColor;
+  mask: url('@s/assets/icons/icon-printer.svg') center / contain no-repeat;
 }
 
 @media (hover: hover) and (pointer: fine) {

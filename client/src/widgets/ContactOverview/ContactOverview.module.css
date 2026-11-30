@@ -4,8 +4,23 @@
 .network { display: inline-flex; align-items: center; gap: 10px; min-block-size: 32px; color: var(--text-h); font-size: 15px; line-height: 24px; }
 .network svg { inline-size: 27px; block-size: 25px; flex-shrink: 0; }
 .network svg[data-network='ВКонтакте'] { inline-size: 35px; }
-.networks a { transition: color var(--motion-duration-micro) var(--motion-ease-out); }
-.networks a:hover { color: var(--text-tab); }
+.networks a {
+  border-radius: 2px;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+  transition:
+    color var(--motion-duration-micro) var(--motion-ease-out),
+    transform var(--motion-duration-micro) var(--motion-ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .networks a:hover { color: var(--text-tab); text-decoration: underline; transform: translateY(-2px); }
+}
+.networks a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; text-decoration: underline; }
+.networks a:active { color: var(--accent); transform: scale(0.97); }
+@media (prefers-reduced-motion: reduce) {
+  .networks a { transition: none; }
+  .networks a:hover, .networks a:active { transform: none; }
+}
 .description { --paragraph-size: 16px; --paragraph-line-height: 24px; }
 @media (max-width: 830px) {
   .root { padding-block-start: 28px; }
