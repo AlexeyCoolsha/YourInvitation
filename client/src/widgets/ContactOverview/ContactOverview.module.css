@@ -1,0 +1,20 @@
+.root { padding: 40px 20px 0; text-align: center; }
+.heading { --heading-size: 56px; --heading-line-height: 67px; }
+.networks { display: flex; justify-content: center; align-items: center; gap: 36px; margin: 12px 0 16px; padding: 0; list-style: none; }
+.network { display: inline-flex; align-items: center; gap: 10px; min-block-size: 32px; color: var(--text-h); font-size: 15px; line-height: 24px; }
+.network svg { inline-size: 27px; block-size: 25px; flex-shrink: 0; }
+.network svg[data-network='ВКонтакте'] { inline-size: 35px; }
+.networks a { transition: color var(--motion-duration-micro) var(--motion-ease-out); }
+.networks a:hover { color: var(--text-tab); }
+.description { --paragraph-size: 16px; --paragraph-line-height: 24px; }
+@media (max-width: 830px) {
+  .root { padding-block-start: 28px; }
+  .heading { --heading-size: 36px; --heading-line-height: 43px; }
+  .networks { margin-block: 6px 5px; gap: 26px; }
+  .network { gap: 6px; font-size: 12px; line-height: 18px; }
+  .networks a { min-block-size: 44px; }
+  .network svg { inline-size: 22px; block-size: 21px; }
+  .network svg[data-network='ВКонтакте'] { inline-size: 28px; }
+  .description { --paragraph-size: 11px; --paragraph-line-height: 17px; }
+}
+@media (max-width: 359px) { .networks { gap: 16px; } .network { gap: 4px; } }

@@ -1,0 +1,91 @@
+.root {
+  max-inline-size: 908px;
+  margin-inline: auto;
+  padding: 48px 24px 80px;
+  font-size: 18px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+  --paragraph-size: 18px;
+  --paragraph-line-height: 1.7;
+}
+
+.intro { margin-block-end: 40px; }
+.eyebrow {
+  --paragraph-size: 12px;
+  --paragraph-line-height: 20px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.heading {
+  --heading-size: 52px;
+  --heading-line-height: 1.08;
+  --heading-tracking: -0.01em;
+  margin-block: 12px 20px;
+  text-wrap: balance;
+}
+.description { max-inline-size: 720px; }
+.metadata {
+  --paragraph-size: 13px;
+  --paragraph-line-height: 22px;
+  margin-block-start: 18px;
+}
+.draft {
+  padding-inline-start: 20px;
+  border-inline-start: 2px solid var(--accent);
+  margin-block-end: 40px;
+  font-size: 15px;
+  line-height: 1.6;
+  --paragraph-size: 15px;
+  --paragraph-line-height: 1.6;
+}
+.draftTitle {
+  --heading-size: 26px;
+  --heading-line-height: 1.2;
+  margin-block-end: 12px;
+}
+.section + .section { margin-block-start: 34px; }
+.sectionHeading {
+  --heading-size: 32px;
+  --heading-line-height: 1.18;
+  margin-block-end: 16px;
+}
+.section p + p, .draft p + p { margin-block-start: 14px; }
+.root ul { padding-inline-start: 24px; margin-block: 14px; }
+.root li + li { margin-block-start: 8px; }
+.related {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  border-block-start: 1px solid var(--border);
+  padding-block-start: 24px;
+  margin-block-start: 40px;
+}
+.link {
+  color: var(--text-tab);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  transition: color var(--motion-duration-micro) var(--motion-ease-out);
+}
+.link:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.link:active { color: var(--text-h-active); }
+@media (hover: hover) and (pointer: fine) { .link:hover { color: var(--text-h); } }
+@media (max-width: 830px) {
+  .root {
+    padding: 26px 20px 40px;
+    font-size: 16px;
+    line-height: 1.65;
+    --paragraph-size: 16px;
+    --paragraph-line-height: 1.65;
+  }
+  .intro { margin-block-end: 28px; }
+  .heading { --heading-size: 36px; --heading-line-height: 1.1; margin-block: 10px 16px; }
+  .metadata { --paragraph-size: 12px; --paragraph-line-height: 20px; }
+  .draft { padding-inline-start: 14px; margin-block-end: 28px; font-size: 14px; --paragraph-size: 14px; }
+  .draftTitle { --heading-size: 24px; }
+  .sectionHeading { --heading-size: 27px; margin-block-end: 12px; }
+  .section + .section { margin-block-start: 26px; }
+  .root ul { padding-inline-start: 20px; }
+  .related .link { display: inline-flex; align-items: center; min-block-size: 44px; }
+}

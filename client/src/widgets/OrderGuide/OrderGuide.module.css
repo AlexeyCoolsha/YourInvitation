@@ -1,0 +1,23 @@
+.root { max-inline-size: 1200px; margin: 50px auto 0; }
+.heading { --heading-size: 42px; --heading-line-height: 50px; text-align: center; margin-block-end: 30px; }
+.steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 20px; padding: 0; margin: 0; list-style: none; }
+.step { box-sizing: border-box; min-inline-size: 0; min-block-size: 250px; padding: 20px; background: var(--bg-secondary); box-shadow: 0 0 0 1px var(--border); border-radius: 20px; }
+.number { display: block; color: var(--accent); font-size: 16px; line-height: 24px; margin-block-end: 14px; }
+.title { --heading-size: 24px; --heading-line-height: 20px; margin-block-end: 10px; }
+.text { --paragraph-size: 14px; --paragraph-line-height: 15px; }
+.note { --paragraph-size: 10px; --paragraph-line-height: 11px; margin-block-start: 10px; }
+@media (min-width: 831px) and (max-width: 1279px) { .root { margin-inline: 32px; } .steps { gap: 12px; } .step { padding: 12px; } .title { --heading-size: 21px; } }
+@media (max-width: 830px) {
+  .root { margin: 42px 20px 0; }
+  .heading { --heading-size: 32px; --heading-line-height: 38px; margin-block-end: 20px; }
+  .steps { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .step { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 16px; padding: 16px 20px 16px 18px; min-block-size: 90px; }
+  .step:nth-child(1) { min-block-size: 102px; }
+  .step:nth-child(2) { min-block-size: 104px; }
+  .step:nth-child(3) { min-block-size: 93px; }
+  .step:nth-child(4) { min-block-size: 134px; }
+  .number { font-size: 12px; line-height: 22px; margin: 0; }
+  .title { --heading-size: 21px; --heading-line-height: 21px; margin-block-end: 5px; }
+  .text { --paragraph-size: 13px; --paragraph-line-height: 14px; }
+  .note { --paragraph-size: 9px; --paragraph-line-height: 10px; margin-block-start: 10px; }
+}

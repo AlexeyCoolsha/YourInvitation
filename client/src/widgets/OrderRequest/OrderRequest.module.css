@@ -1,0 +1,20 @@
+.root { display: grid; grid-template-columns: 360px minmax(0, 1fr); max-inline-size: 1200px; min-block-size: 854px; margin: 84px auto 80px; background: var(--bg-secondary); border-radius: 18px; }
+.intro { position: relative; min-inline-size: 0; border-radius: 18px 0 0 18px; overflow: hidden; }
+.illustration { position: absolute; inset: 0; }
+.illustration img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; object-position: top; }
+.copy { position: relative; padding: 42px 28px; }
+.heading { --heading-size: 38px; --heading-line-height: 46px; margin-block-end: 20px; }
+.text { --paragraph-size: 15px; --paragraph-line-height: 23px; }
+.text + .text { margin-block-start: 22px; }
+.form { min-inline-size: 0; padding: 30px 36px 48px; }
+@media (min-width: 831px) and (max-width: 1279px) { .root { margin-inline: 32px; grid-template-columns: minmax(240px, 30%) minmax(0, 1fr); } .form { padding-inline: 24px; } .copy { padding-inline: 24px; } }
+@media (max-width: 830px) {
+  .root { display: block; max-inline-size: 500px; min-block-size: 0; margin: 40px 20px 40px; border-radius: 16px; }
+  .intro { min-block-size: 250px; border-radius: 16px 16px 0 0; }
+  .copy { padding: 27px 24px 20px; }
+  .heading { --heading-size: 28px; --heading-line-height: 34px; margin-block-end: 12px; }
+  .text { --paragraph-size: 13px; --paragraph-line-height: 20px; }
+  .text + .text { margin-block-start: 14px; }
+  .form { padding: 34px 20px 30px; }
+}
+@media (min-width: 540px) and (max-width: 830px) { .root { margin-inline: auto; } }

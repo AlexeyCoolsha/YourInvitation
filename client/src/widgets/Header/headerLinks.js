@@ -6,7 +6,7 @@ import { siteRoutes } from '@s/config/siteRoutes';
 
 const icons = { home, templates, about, contacts };
 
-export const headerLinks = siteRoutes.map(({ id, path, label }) => ({
+export const headerLinks = siteRoutes.filter(({ navigation }) => navigation !== false).map(({ id, path, label }) => ({
   to: path,
   label,
   icon: icons[id],

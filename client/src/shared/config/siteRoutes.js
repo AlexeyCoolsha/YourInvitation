@@ -1,8 +1,11 @@
+import { legalRoutes } from './legalRoutes';
+
 export const siteRoutes = [
   { id: 'home', path: '/', label: 'Главная' },
   { id: 'templates', path: '/templates', label: 'Шаблоны' },
   { id: 'about', path: '/about', label: 'О проекте' },
   { id: 'contacts', path: '/contacts', label: 'Контакты' },
+  ...Object.values(legalRoutes),
 ];
 
 export function normalizePathname(pathname) {

@@ -1,7 +1,13 @@
+import ContactOverview from '@/widgets/ContactOverview/ContactOverview';
+import OrderGuide from '@/widgets/OrderGuide/OrderGuide';
+import OrderRequest from '@/widgets/OrderRequest/OrderRequest';
+
 function ContactsPage() {
   return (
     <main>
-      <h1>Твоё приглашение - Контакты</h1>
+      <ContactOverview />
+      <OrderGuide />
+      <OrderRequest />
     </main>
   );
 }

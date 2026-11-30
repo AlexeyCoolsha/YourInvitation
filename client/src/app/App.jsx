@@ -10,7 +10,9 @@ import TemplatesPage from '../pages/templates/ui/TemplatesPage';
 import AboutPage from '../pages/about/ui/AboutPage';
 import ContactsPage from '../pages/contacts/ui/ContactsPage';
 
-const pages = { home: HomePage, templates: TemplatesPage, about: AboutPage, contacts: ContactsPage };
+import LegalPage from '../pages/legal/ui/LegalPage';
+
+const pages = { home: HomePage, templates: TemplatesPage, about: AboutPage, contacts: ContactsPage, personalDataConsent: LegalPage, privacyPolicy: LegalPage };
 
 function renderPage(location) {
   return (
