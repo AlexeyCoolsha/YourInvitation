@@ -1,0 +1,22 @@
+.root { display: flex; flex-direction: column; align-items: center; gap: var(--invite-section-gap, 30px); width: 115%; margin-left: -7.5%; margin-bottom: var(--invite-section-space, 72px); position: relative; isolation: isolate; }
+.title { font: 200 var(--invite-title-size, 42px)/1.2 var(--invite-script); text-align: center; margin: 0; }
+.list { list-style: none; display: grid; width: 60%; max-width: 1200px; grid-template-columns: 1fr 1fr; row-gap: 80px; column-gap: 0; position: relative; padding: 10px 0; margin: 0; grid-auto-flow: row; grid-auto-rows: auto; }
+.item { grid-column: 1/-1; justify-self: start; max-width: 320px; display: flex; flex-direction: column; gap: 10px; position: relative; z-index: 1; }
+.item:nth-child(even) { justify-self: end; }
+.item:last-child:nth-child(even) { translate: -92px 0; }
+.time { font-size: 32px; }
+.itemTitle { font: 200 var(--invite-title-size, 42px)/1.2 var(--invite-script); margin: 0; }
+.text { display: inline-block; font: inherit; max-width: 230px; margin: 0; }
+.first, .second, .stripe { position: absolute; pointer-events: none; z-index: -1; }
+.first { right: 0; top: 480px; max-width: 20%; transform: translateX(-20%); }
+.second { left: 0; bottom: -60px; max-width: 20%; transform: rotate(180deg) translateX(-20%); }
+.stripe { width: 100%; height: 100%; top: 0; bottom: 0; left: 50%; transform: translateX(-50%); color: var(--invite-accent); }
+.stripe path { stroke-dasharray: 1; stroke-dashoffset: 0; }
+@supports (animation-timeline: view()) { .root { view-timeline-name: --invitation-schedule; view-timeline-axis: block; } .stripe path { animation: draw linear both; animation-timeline: --invitation-schedule; animation-range: entry 15% exit 75%; } }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .stripe path { animation: none; stroke-dashoffset: 0; } }
+@media (max-width: 800px) { .list { width: 70%; } .item:last-child:nth-child(even) { translate: none; } .stripe { width: 200%; } }
+@media (max-width: 650px) { .list { width: 80%; } .first, .second { max-width: 30%; transform: translateX(-10%); } .second { transform: rotate(180deg) translateX(-10%); } }
+@media (max-width: 490px) { .list { width: 90%; row-gap: 20px; } .time { font-size: 28px; } .itemTitle { font-size: 36px; } .text { max-width: 220px; font-size: 18px; } .stripe { top: 80px; } .first { top: 380px; } }
+@media (max-width: 400px) { .first { transform: translateX(-5%); } .second { transform: rotate(180deg) translateX(-5%); } }
+@media (max-width: 350px) { .item { max-width: 240px; } }

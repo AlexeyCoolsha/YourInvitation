@@ -1,4 +1,4 @@
-import TemplateCard from '@/entities/template/ui/TemplateCard/TemplateCard';
+import { TemplateCard } from '@/entities/template';
 import MotionGroup from '@su/MotionGroup/MotionGroup';
 import styles from './TemplateGrid.module.css';
 

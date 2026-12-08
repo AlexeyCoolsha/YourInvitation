@@ -1,14 +1,19 @@
 import { useCallback, useLayoutEffect, useRef } from 'react';
-import { getSiteScrollport, siteScrollportId } from '@s/lib/site-scroll/scrollport';
+import { getSiteScrollport, siteScrollportId, mobileLayoutQuery } from '@s/lib/site-scroll/scrollport';
+
+import { readRoutePosition, saveRoutePosition } from './routeScrollStorage.js';
+
+// SPA transitions stay in memory; full-document invitation links use a numeric snapshot.
+const positions = new Map();
 
 export function useRouteScroll(initialKey) {
   const currentKey = useRef(initialKey);
-  const positions = useRef(new Map());
+  const layoutPort = useRef(null);
   const cancelReset = useRef(null);
 
   const remember = useCallback(() => {
-    const port = getSiteScrollport();
-    positions.current.set(currentKey.current, {
+    const port = window.matchMedia(mobileLayoutQuery).matches ? layoutPort.current : null;
+    positions.set(currentKey.current, {
       left: port ? port.scrollLeft : window.scrollX,
       top: port ? port.scrollTop : window.scrollY,
     });
@@ -19,10 +24,17 @@ export function useRouteScroll(initialKey) {
     const nativeRestoration = history.scrollRestoration;
     if (nativeRestoration) history.scrollRestoration = 'manual';
     const port = document.getElementById(siteScrollportId);
+    layoutPort.current = port;
     window.addEventListener('scroll', remember, { passive: true });
     port?.addEventListener('scroll', remember, { passive: true });
-    remember();
+    const saveBeforeLeaving = () => {
+      remember();
+      saveRoutePosition(currentKey.current, positions.get(currentKey.current));
+    };
+    window.addEventListener('pagehide', saveBeforeLeaving);
     return () => {
+      window.removeEventListener('pagehide', saveBeforeLeaving);
+      remember();
       cancelReset.current?.();
       window.removeEventListener('scroll', remember);
       port?.removeEventListener('scroll', remember);
@@ -37,7 +49,8 @@ export function useRouteScroll(initialKey) {
     if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
 
     if (!preserveScroll || action === 'POP') {
-      const saved = action === 'POP' ? positions.current.get(key) : null;
+      const fromAnotherDocument = performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+      const saved = action === 'POP' ? positions.get(key) ?? (fromAnotherDocument ? readRoutePosition(key) : null) : null;
       const position = saved ?? { left: 0, top: 0 };
       const port = getSiteScrollport();
       if (port) {

@@ -23,7 +23,7 @@ function RouteViewport({ renderPage }) {
     pending: null,
     transition: null,
   }));
-  const appliedScene = useRef(state.active);
+  const appliedScene = useRef(null);
 
   if (state.request !== location) {
     // Keep rendering the active scene while an incoming Suspense boundary resolves.

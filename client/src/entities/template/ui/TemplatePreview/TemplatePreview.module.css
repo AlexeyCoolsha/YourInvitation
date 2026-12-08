@@ -1,9 +1,22 @@
 .root {
+  position: relative;
   display: grid;
   place-items: center;
   inline-size: 100%;
   aspect-ratio: 300 / 383;
   background: #f1ebe4;
+}
+
+.sampleLabel {
+  position: absolute;
+  inset-block-end: 8px;
+  inset-inline-start: 8px;
+  padding: 3px 6px;
+  border-radius: 4px;
+  background: #fffaf0;
+  color: #5e5147;
+  font-size: 11px;
+  line-height: 1.3;
 }
 
 .phone {

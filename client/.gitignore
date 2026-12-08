@@ -12,6 +12,14 @@ dist
 dist-ssr
 *.local
 
+# Published independent invitation builds (source projects have their own lockfiles)
+public/templates/
+
+# Temporary browser-verification data (not application source)
+.browser-check-profile/
+verification/
+check-preview.cjs
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

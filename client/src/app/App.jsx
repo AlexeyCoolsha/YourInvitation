@@ -1,4 +1,6 @@
-import { Routes, Route } from 'react-router';
+import { Routes, Route, useLocation, useMatch } from 'react-router';
+import { getTemplateBySlug } from '@/entities/template';
+import TemplatePreviewPage from '@/pages/template-preview';
 import { siteRoutes } from '@s/config/siteRoutes';
 
 import PageTitle from '../shared/lib/page-title/PageTitle';
@@ -26,11 +28,21 @@ function renderPage(location) {
 }
 
 function App() {
+  const location = useLocation();
+  const slug = useMatch('/templates/:slug')?.params.slug;
+  const template = getTemplateBySlug(slug);
   return (
-    <SiteLayout>
-      <PageTitle />
-      <RouteViewport renderPage={renderPage} />
-    </SiteLayout>
+    <Routes>
+      <Route path="/templates/:slug" element={
+        <TemplatePreviewPage key={location.key} template={template} />
+      } />
+      <Route path="*" element={
+        <SiteLayout>
+          <PageTitle />
+          <RouteViewport renderPage={renderPage} />
+        </SiteLayout>
+      } />
+    </Routes>
   );
 }
 

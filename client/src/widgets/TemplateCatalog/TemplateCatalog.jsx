@@ -1,6 +1,5 @@
 import { useId, useState } from 'react';
-import { templateCategories } from '@/entities/template/model/categories';
-import { templates } from '@/entities/template/model/templates';
+import { templateCategories, templates } from '@/entities/template';
 import TemplateCategories from './TemplateCategories/TemplateCategories';
 import TemplateEmptyState from './TemplateEmptyState/TemplateEmptyState';
 import TemplateGrid from './TemplateGrid/TemplateGrid';

@@ -10,12 +10,13 @@ const titles = {
   ...Object.fromEntries(Object.values(legalRoutes).map(({ path, label }) => [path, `${label} — Твоё приглашение`])),
 };
 
-function PageTitle() {
+function PageTitle({ title } = {}) {
   const { pathname } = useLocation();
 
   useEffect(() => {
-    document.title = titles[pathname] ?? 'Твоё приглашение';
-  }, [pathname]);
+    const normalized = pathname.replace(/\/+$/, '') || '/';
+    document.title = title ?? titles[normalized] ?? 'Твоё приглашение';
+  }, [pathname, title]);
 
   return null;
 }

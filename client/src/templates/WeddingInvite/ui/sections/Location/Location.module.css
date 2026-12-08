@@ -1,0 +1,13 @@
+.root { display: flex; flex-direction: column; width: min(100%, 460px); min-height: 340px; margin: 0 auto var(--invite-section-space, 72px); border-radius: var(--invite-card-radius, 18px); box-shadow: var(--invite-card-shadow, 0 6px 6px #0005); }
+.image { display: block; width: 100%; height: 320px; object-fit: cover; object-position: center; border-radius: 18px 18px 0 0; }
+.card { display: grid; place-items: center; gap: 18px; padding: 32px 28px; text-align: center; border-radius: 0 0 18px 18px; }
+.title { margin: 0; font: 400 var(--invite-title-size, 42px)/1.2 var(--invite-script); }
+.address { width: 85%; }
+.name, .text { margin: 0; font: inherit; }
+.name { display: block; padding: 12px 0 6px; border-bottom: 1px solid #ece9e6; }
+.text { display: block; padding: 6px 0; }
+.buttonRow { width: 100%; display: flex; align-items: center; gap: 10px; }
+.buttonRow::before, .buttonRow::after { content: ''; flex: 1; height: 2px; background: #ece9e6; }
+.button { display: inline-flex; align-items: center; justify-content: center; padding: 12px 36px; border-radius: 999px; background: var(--invite-accent); color: #fff; text-decoration: none; font-size: 16px; font-weight: 400; letter-spacing: .2px; border: 0; min-height: 44px; }
+@media (max-width: 800px) { .root { width: min(100%, 380px); } }
+@media (max-width: 350px) { .card { padding-inline: 20px; } .button { padding-inline: 24px; } }

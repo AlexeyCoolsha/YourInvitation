@@ -1,0 +1,10 @@
+.root { border: 0; min-width: 0; margin: 0; padding: 0; display: grid; }
+.label { display: block; padding: 0; font-size: 16px; font-weight: 600; margin-bottom: 16px; color: var(--invite-text); letter-spacing: .5px; }
+.options { display: flex; flex-direction: column; gap: 12px; }
+.option { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; }
+.option input { flex: 0 0 20px; width: 20px; height: 20px; margin: 0; cursor: pointer; accent-color: var(--invite-accent); }
+.option span { font-size: 15px; color: var(--invite-text); user-select: none; }
+.root .input { width: 100%; padding: 12px 0; border: 0; border-bottom: 2px solid #ece9e6; border-radius: 0; font-size: 15px; color: var(--invite-text); background: transparent; min-height: 44px; transition: border-color var(--motion-interaction-duration, 300ms) ease, box-shadow var(--motion-interaction-duration, 300ms) ease; }
+.input:focus { border-bottom-color: var(--invite-accent); box-shadow: 0 1px 0 0 var(--invite-accent); }
+.input::placeholder { color: #bbb; }
+.error { font-size: 13px; color: #b3261e; margin-top: 8px; }

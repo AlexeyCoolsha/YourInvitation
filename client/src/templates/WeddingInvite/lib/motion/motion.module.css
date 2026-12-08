@@ -1,0 +1,168 @@
+/* Only elements staged offscreen may start an entrance at zero opacity. */
+.reveal[data-motion-armed],
+.group > [data-motion-armed] {
+  opacity: 0;
+}
+
+:global(html[data-page-transition]) .reveal[data-motion-armed],
+:global(html[data-page-transition]) .group > [data-motion-armed],
+.reveal[data-motion-armed]:focus-within,
+.group > [data-motion-armed]:focus-within {
+  opacity: 1;
+}
+
+.reveal[data-motion-playing],
+.group > [data-motion-playing],
+.modalOpen,
+.dropdownOpen {
+  animation-name: fadeInUp;
+  animation-duration: var(--motion-duration-override, var(--motion-duration-fade-up));
+  animation-timing-function: var(--motion-ease-out);
+  animation-delay: var(--motion-delay-override, 0ms);
+  animation-fill-mode: backwards;
+}
+
+.blur[data-motion-playing] {
+  animation-name: softBlurReveal;
+  animation-duration: var(--motion-duration-override, var(--motion-duration-blur));
+}
+
+.modal[data-motion-playing],
+.modalOpen {
+  animation-name: modalIn;
+  animation-duration: var(--motion-duration-override, var(--motion-duration-micro));
+}
+
+.dropdown[data-motion-playing],
+.dropdownOpen {
+  animation-name: dropdownIn;
+  animation-duration: var(--motion-duration-override, var(--motion-duration-micro));
+}
+
+.group > [data-motion-playing] {
+  animation-name: fadeInUp;
+  animation-duration: var(--motion-group-duration, var(--motion-duration-stagger));
+  animation-delay: min(
+    calc(var(--motion-index, 0) * var(--motion-interval-override, var(--motion-stagger-step))),
+    var(--motion-limit-override, var(--motion-stagger-max-delay))
+  );
+}
+
+.grid > [data-motion-playing] {
+  animation-name: gridIn;
+  animation-delay: min(
+    calc(var(--motion-index, 0) * var(--motion-interval-override, var(--motion-stagger-grid-step))),
+    var(--motion-limit-override, var(--motion-stagger-max-delay))
+  );
+}
+
+:global(html[data-page-transition]) .reveal[data-motion-playing],
+:global(html[data-page-transition]) .group > [data-motion-playing],
+.reveal[data-motion-playing]:focus-within,
+.group > [data-motion-playing]:focus-within,
+.modalOpen:focus-within,
+.dropdownOpen:focus-within {
+  animation: none;
+}
+
+.micro {
+  transition-property: color, background-color, border-color, opacity, box-shadow, transform;
+  transition-duration: var(--motion-duration-override, var(--motion-duration-micro));
+  transition-timing-function: var(--motion-ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .lift {
+    transition-property: translate, box-shadow;
+    transition-duration: var(--motion-duration-override, var(--motion-duration-lift));
+    transition-timing-function: var(--motion-ease-out);
+  }
+
+  .lift:hover {
+    translate: 0 var(--motion-lift-offset);
+  }
+
+  .liftShadow:hover {
+    box-shadow: var(--motion-lift-shadow, 0 7px 18px rgb(0 0 0 / 8%));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal[data-motion-armed],
+  .group > [data-motion-armed] {
+    opacity: 1;
+  }
+
+  .reveal[data-motion-playing],
+  .group > [data-motion-playing],
+  .modalOpen,
+  .dropdownOpen {
+    animation: none;
+  }
+
+  .micro {
+    transition-duration: 0ms;
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    translate: 0 var(--motion-reveal-offset);
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes softBlurReveal {
+  from {
+    opacity: 0;
+    filter: blur(var(--motion-reveal-blur));
+  }
+
+  to {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+
+@keyframes gridIn {
+  from {
+    opacity: 0;
+    translate: 0 var(--motion-reveal-offset);
+    scale: 0.98;
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+@keyframes modalIn {
+  from {
+    opacity: 0;
+    scale: 0.98;
+  }
+
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+@keyframes dropdownIn {
+  from {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}

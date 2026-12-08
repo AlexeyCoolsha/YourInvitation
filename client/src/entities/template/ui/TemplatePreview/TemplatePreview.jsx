@@ -4,6 +4,7 @@ import styles from './TemplatePreview.module.css';
 function TemplatePreview({ preview, priority = false }) {
   return (
     <div className={styles.root} data-preview-placeholder={preview.isPlaceholder || undefined}>
+      {preview.isPlaceholder && <span className={styles.sampleLabel}>Демо-макет</span>}
       <PhoneMockup className={styles.phone}>
         {preview.src ? (
           <img
