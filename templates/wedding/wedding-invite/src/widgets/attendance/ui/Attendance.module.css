@@ -1,0 +1,10 @@
+.root { position: relative; width: 100%; margin-bottom: var(--invite-section-space, 72px); display: flex; flex-direction: column; align-items: center; gap: var(--invite-section-gap, 30px); }
+.block { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.title { font: 200 var(--invite-title-size, 42px)/1.2 var(--invite-script); margin: 0; text-align: center; }
+.text { display: inline-block; font: inherit; margin: 0; max-width: 320px; text-align: center; }
+.form { position: relative; width: min(100%, 600px); padding: 20px; margin: 0 auto; display: grid; gap: 40px; }
+.decoration { position: absolute; bottom: 0; right: -75px; max-width: 45%; pointer-events: none; z-index: 0; }
+.notice { font: 400 14px/1.4 var(--invite-font); padding: 12px 16px; color: #281e1b; background: #efe7e4; border-radius: 8px; margin: 0; }
+.form .submit { width: 100%; padding: 14px 36px; margin-top: 20px; border-radius: 999px; background: var(--invite-paper); border: 2px solid var(--invite-accent); color: var(--invite-accent); font-size: 16px; font-weight: 600; letter-spacing: .5px; min-height: 48px; opacity: .65; cursor: not-allowed; }
+@media (max-width: 490px) { .decoration { bottom: 20px; right: -50px; max-width: 50%; } }
+@media (max-width: 410px) { .decoration { bottom: 35px; } }

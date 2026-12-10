@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Template manifest — protocol 1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "category", "name", "version", "protocolVersion", "entry", "cover"],
+  "properties": {
+    "id": { "$ref": "#/$defs/slug" },
+    "category": { "$ref": "#/$defs/slug" },
+    "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "version": {
+      "type": "string",
+      "maxLength": 128,
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)(?:\\.(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*))*)?(?:\\+[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?$"
+    },
+    "protocolVersion": { "const": 1 },
+    "entry": { "const": "index.html" },
+    "cover": {
+      "type": "string",
+      "maxLength": 160,
+      "pattern": "^(?:[a-z0-9][a-z0-9_-]*/)*[a-z0-9][a-z0-9_-]*\\.(?:svg|png|jpe?g|webp|avif)$"
+    }
+  },
+  "$defs": {
+    "slug": { "type": "string", "maxLength": 64, "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" }
+  }
+}

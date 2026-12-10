@@ -1,0 +1,27 @@
+{
+  "name": "invitation-starter",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "validate": "node --test scripts/contract.test.js",
+    "build": "npm run validate && npm run build:preview && npm run build:published && npm run verify:artifacts",
+    "build:preview": "vite build --mode preview",
+    "build:published": "vite build --mode published",
+    "verify:artifacts": "node --test scripts/artifacts.test.js",
+    "preview": "vite preview --mode preview"
+  },
+  "dependencies": {
+    "@your-invitation/template-sdk": "file:../../packages/template-sdk",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "6.1.2",
+    "vite": "8.3.4"
+  }
+}

@@ -1,0 +1,25 @@
+.page {
+  box-sizing: border-box;
+  display: grid;
+  align-content: center;
+  gap: 1rem;
+  min-block-size: 100svh;
+  max-inline-size: 42rem;
+  margin-inline: auto;
+  padding: clamp(1.25rem, 5vw, 3rem);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(2rem, 6vw, 3.75rem);
+  line-height: 1.1;
+}
+
+.message {
+  margin: 0;
+  font-size: 1.125rem;
+  line-height: 1.6;
+  white-space: pre-line;
+}

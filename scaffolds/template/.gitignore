@@ -1,0 +1,6 @@
+node_modules/
+dist-preview/
+dist-published/
+.env
+.env.*
+!.env.example

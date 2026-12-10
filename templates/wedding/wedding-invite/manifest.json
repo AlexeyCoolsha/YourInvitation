@@ -1,0 +1,9 @@
+{
+  "id": "wedding-invite",
+  "category": "wedding",
+  "name": "Тёплая история",
+  "version": "1.0.0",
+  "protocolVersion": 1,
+  "entry": "index.html",
+  "cover": "cover.webp"
+}

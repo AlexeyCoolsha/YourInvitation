@@ -1,1 +1,21 @@
-{}
+{
+  "name": "your-invitation",
+  "private": true,
+  "engines": { "node": ">=22.13.0" },
+  "scripts": {
+    "dev": "node --watch scripts/dev.mjs",
+    "dev:client": "npm --prefix client run dev --",
+    "dev:server": "npm --prefix server run dev",
+    "build": "npm --prefix client run build",
+    "lint": "npm --prefix client run lint && npm --prefix server run lint",
+    "test": "npm --prefix client test && npm --prefix server test",
+    "category:create": "node scripts/template-cli.mjs category:create",
+    "category:list": "node scripts/template-cli.mjs category:list",
+    "template:create": "node scripts/template-cli.mjs template:create",
+    "template:dev": "node scripts/template-cli.mjs template:dev",
+    "template:build": "node scripts/template-cli.mjs template:build",
+    "template:validate": "node scripts/template-cli.mjs template:validate",
+    "template:register": "node scripts/template-cli.mjs template:register",
+    "template:list": "node scripts/template-cli.mjs template:list"
+  }
+}

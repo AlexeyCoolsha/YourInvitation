@@ -1,0 +1,38 @@
+﻿@font-face { font-family: InvitationFutura; src: url('../../../shared/assets/fonts/FuturaPT-Book.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: InvitationFutura; src: url('../../../shared/assets/fonts/FuturaPT-Light.woff2') format('woff2'); font-weight: 300; font-display: swap; }
+@font-face { font-family: InvitationMartina; src: url('../../../shared/assets/fonts/Martina-scriptC.ttf') format('truetype'); font-weight: 400; font-display: swap; }
+@font-face { font-family: InvitationForum; src: url('../../../shared/assets/fonts/Forum-latin.woff2') format('woff2'); font-weight: 400; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+.root {
+  --invite-accent: #790f2e;
+  --invite-paper: #fffcf9;
+  --invite-text: #000;
+  --invite-font: InvitationFutura, Arial, sans-serif;
+  --invite-script: InvitationMartina, cursive;
+  --invite-secondary: InvitationForum, Georgia, serif;
+  --invite-title-size: 42px;
+  --invite-section-space: 72px;
+  --invite-section-gap: 30px;
+  --invite-card-radius: 18px;
+  --invite-card-shadow: 0 6px 6px #0005;
+  --invite-container: 800px;
+  --invite-duration: 700ms;
+  --heading: var(--invite-script);
+  --heading-color: inherit;
+  --paragraph-color: inherit;
+  --heading-weight: 400;
+  --heading-size: var(--invite-title-size);
+  --paragraph-size: 20px;
+  --paragraph-line-height: 1.2;
+  background: var(--invite-accent);
+  color: var(--invite-text);
+  font: 300 20px/1.2 var(--invite-font);
+  min-height: 100dvh;
+  overflow-wrap: anywhere;
+}
+.paper { max-width: var(--invite-container); margin-inline: auto; padding: 0 15px; background: var(--invite-paper); overflow: clip; }
+.root[data-opening] .paper { max-width: none; padding: 0; }
+.root * { box-sizing: border-box; }
+.root button, .root input { font: inherit; }
+.root button, .root a, .root input { -webkit-tap-highlight-color: transparent; }
+.root :focus-visible { outline: 3px solid #a83c5c; outline-offset: 5px; }
+.visuallyHidden { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

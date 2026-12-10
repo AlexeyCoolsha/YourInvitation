@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Содержимое приглашения",
+  "type": "object",
+  "required": ["title", "message"],
+  "additionalProperties": false,
+  "properties": {
+    "title": {
+      "type": "string",
+      "title": "Название события",
+      "minLength": 1,
+      "maxLength": 120,
+      "x-ui-widget": "text"
+    },
+    "message": {
+      "type": "string",
+      "title": "Текст приглашения",
+      "minLength": 1,
+      "maxLength": 1000,
+      "x-ui-widget": "textarea"
+    }
+  }
+}

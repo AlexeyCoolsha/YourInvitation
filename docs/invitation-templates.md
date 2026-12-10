@@ -1,122 +1,55 @@
-# React-приглашения
+# WeddingInvite: независимый пакет и временная интеграция
 
-## Границы и загрузка
+Публичная карточка и URL `/templates/wedding-invite/` пока используют [прежнюю реализацию](../client/src/templates/WeddingInvite/). Это временный путь до подключения проверенного артефакта нового каталога, проверки прямых URL и сценария отката. Каталог сайта и скрипт прежней публикации не переключены. [План перехода](architecture.md#последовательность-миграции).
 
-- `client/src/entities/template` — единственный каталог: ID, slug, категория, цена, лёгкая картинка, `demoUrl`. Public API: `templates`, `getTemplateBySlug`. Остальные sample-позиции не являются готовыми приглашениями.
-- `client/src/templates/registry.js` — единственная регистрация визуальных модулей по стабильному ID. `getTemplateRegistration(id)` возвращает независимые lazy-функции `load()` (visual Public API) и `loadDemo()` (data Public API), либо `null`. Реестр не содержит метаданные каталога и не зависит от app/pages/router/preview.
-- `client/src/app/router/previewRegistry.js` — композиционный preview-адаптер: использует регистрацию, параллельно загружает visual/demo и общий безопасный адаптер анкеты. Конкретные шаблоны здесь не перечисляются.
-- `client/src/pages/template-preview` — оболочка: loading/error/retry/not-found, заголовок документа, возврат, обозначение демо. Не входит в `siteRoutes`, не участвует в направленных переходах основных страниц.
-- `client/src/templates/WeddingInvite` — самостоятельная полноценная визуальная страница приглашения, **не виджет основного сайта**. Все её секции, локальные компоненты/CSS Modules, дизайн-токены, ресурсы и demo-конфигурация находятся здесь. `index.js` экспортирует `WeddingInvite({ invitation, attendanceAdapter })`; отдельный data entrypoint `demo.js` экспортирует конфигурацию из `config/demoData.js`. Визуальный компонент не импортирует demo.
-- `templates` находится на одном уровне с FSD-слоями и является специализированным расширением архитектуры. Дизайн может зависеть от собственных файлов и Public API `features`, `entities`, `shared`; запрещены зависимости от `app`, `pages`, `widgets`, layout сайта и другого шаблона. Нижние слои и виджеты не импортируют конкретные дизайны. App/pages подключают их через Public API/реестр. Внутренние файлы одного шаблона не являются API для другого.
-- `client/src/entities/invitation` — расчёт времени, календаря и форматирование в часовом поясе мероприятия; React-хук таймера с очисткой интервала.
-- `client/src/features/attendance` — ephemeral-состояние анкеты, нормализация и проверка полей, граница адаптера отправки. Визуальные поля остаются в дизайне.
+- WeddingInvite — независимый React/Vite-проект со своим `package.json`, lockfile и HTML entry. У него локальные секции/CSS Modules, ресурсы, модель даты, таймер, анкета и адаптер для демо; импорта из сайта нет. `main.jsx` передаёт `demoData.js` и адаптер в `WeddingInvite({ invitation, attendanceAdapter })`; визуал не импортирует demo.
+- Локальные метаданные карточки хранятся в [каталоге](../client/src/entities/template/model/templates.js). Обычная ссылка `/templates/wedding-invite/` открывает статический документ. Маршрут React Router `/templates/:slug` — совместимый редирект при наличии соответствующего demo URL, а не загрузчик дизайна. Lazy-реестр и общий site scrollport больше не используются в приглашении.
+- Текущий `templates:publish` вручную копирует `dist` в игнорируемый `client/public/templates/wedding-invite/`. Это прежний способ публикации; новый каркас его не вызывает. Нужно собрать и опубликовать WeddingInvite **до** сборки сайта, если требуется локально проверять демо или включить его в `client/dist`. Корневой `build` не перезаписывает приглашение.
 
-## Структура первого шаблона
+## Новый независимый пакет
 
-```text
-client/src/templates/
-├── registry.js
-├── registry.test.js
-└── WeddingInvite/
-    ├── index.js                       # Public visual API
-    ├── demo.js                        # Public data API, без загрузки UI
-    ├── config/demoData.js
-    ├── assets/{images,fonts,audio}/
-    └── ui/
-        ├── WeddingInvite/             # Корневая композиция + CSS Module с токенами
-        ├── components/AttendanceField/
-        └── sections/
-            ├── Cover/
-            ├── EventIntroduction/
-            ├── EventCalendar/
-            ├── Location/
-            ├── Timeline/
-            ├── DressCode/
-            ├── Attendance/
-            ├── Wishes/
-            └── Countdown/
-```
+[`templates/wedding/wedding-invite`](../templates/wedding/wedding-invite/) — тот же дизайн в отдельном React/Vite/FSD-приложении, использующем [Template SDK](TEMPLATE_SDK.md); сайт его исходники не импортирует. Внешний [HTML/SCSS/JS-оригинал](../../templates/WeddingInvite/index.html) находится вне Git-проекта. Базой для переноса был действующий React-вариант: он уже отличается от HTML-оригинала демо-датой и адаптацией ресурсов/разметки. Неактивные закомментированные секции оригинала не добавлялись.
 
-Папки `model` или отдельная `styles` добавляются по фактической необходимости. Текущие локальные состояния остаются рядом с компонентами, токены — в `WeddingInvite.module.css`. Шаблон не содержит каталог, site navigation или кнопки выхода из preview.
-
-## Контракт данных, версия 1
-
-Все данные JSON-сериализуемы. Ассеты представлены URL-строками (в локальном demo их формирует Vite). Компоненты, callbacks, Date и CSS-функции в данные не помещаются.
-
-```js
-{
-  version: 1,
-  id: 'example-invitation',
-  templateId: 'wedding-invite',
-  event: {
-    title: 'Название мероприятия', type: 'wedding',
-    startsAt: '2027-06-13T15:00:00+03:00',
-    timeZone: 'Europe/Moscow', locale: 'ru-RU',
-    participants: [{ id: 'participant-1', name: 'Имя' }]
-  },
-  sections: [{
-    id: 'schedule', type: 'timeline', enabled: true, variant: 'default',
-    data: { title: 'Программа', items: [{ id: 'arrival', time: '15:00', title: 'Сбор гостей', text: 'Описание' }] }
-  }]
-}
-```
-
-`startsAt` — абсолютная дата с явным UTC offset; `timeZone` — IANA-зона для отображения. Обложка, календарь и таймер используют одну дату. При замене даты также согласуйте текстовые сроки анкеты и время расписания: это редактируемое содержимое, не автоматически вычисляемые обещания.
-
-Секции первого дизайна: `cover`, `introduction`, `calendar`, `location`, `timeline`, `dress-code`, `attendance`, `wishes`, `countdown`. Порядок массива определяет порядок рендера; `enabled: false` скрывает блок; неизвестные типы пропускаются. ID не зависит от позиции. Каждый декор принадлежит своей секции, а не соседу. Вариант сейчас только `default`; это не готовая система вариантов.
-
-Данные секций:
-- cover: `image`, `imageAlt`, `introImage`, `openLabel`;
-- introduction: `title`, `text`; calendar: заголовок месяца и дни выводятся из event;
-- location: `title`, `name`, `address`, `image`, `mapUrl`, `mapLabel`;
-- timeline: `title`, `items[{id,time,title,text}]`;
-- dress-code: `title`, `text`, `colors[{value,label}]`;
-- attendance: `title`, `text`, `demoNotice`, `submitLabel`, `fields`;
-- wishes: `title`, `items[{id,title,text}]`;
-- countdown: `title`, `label`, `labels{days,hours,minutes,seconds}`.
-
-Поля анкеты: `{id,type,label,required?,placeholder?,options?,minLength?,maxLength?}`. Поддержаны `text`, `radio`, `checkbox`; options — `{value,label}`. Визуальный компонент получает `attendanceAdapter` отдельно от invitation. Preview-адаптер не получает даже валидированные персональные данные, не делает запросов и возвращает только `{status:'demo'}`. Ни URL, ни storage, ни логирование не используются. Реальная отправка и backend отсутствуют; нельзя трактовать демо как успешную доставку.
-
-## Следующий дизайн и новые секции
-
-1. Создать `client/src/templates/<Design>/` с собственным `index.js`, экспортирующим корневой компонент. Не создавать другой React app, сборку, маршрут или копию слоёв FSD.
-2. Разработать локальные компоненты и секции внутри `ui/components` и `ui/sections`; каждый самостоятельный компонент — в своей папке. Собрать страницу из секций в корневом компоненте, принимающем invitation и адаптеры через props.
-3. Подключить общую функциональность через Public API `entities`, `features`, `shared`. Локальные стили, токены, шрифты, изображения и специфичная логика принадлежат только этому дизайну. Не импортировать другие шаблоны, виджеты или layout сайта.
-4. Создать `config/demoData.js` с JSON-контрактом event/sections и отдельный `demo.js` Public API. Не импортировать demo из визуальных компонентов; для published/editor в тот же компонент передаются другие данные/адаптеры.
-5. Добавить ID и динамические импорты `./<Design>/index.js`, `./<Design>/demo.js` в `templates/registry.js`. App/pages/другие дизайны изменять не нужно. После удаления этой регистрации удаление директории дизайна не затрагивает остальные реализации.
-6. Добавить метаданные ID/slug/категория/цена/`demoUrl` и лёгкое изображение в существующую сущность `template`. Картинка карточки остаётся ресурсом каталога, не импортом полного дизайна. Отдельный маршрут не нужен: `/templates/:slug`.
-7. Для новой секции создать локальный компонент в своей папке, добавить type в таблицу корневой композиции и данные в sections. Общую предметную логику выделять в entity, пользовательский сценарий — в feature только при реальной необходимости; presentation оставлять внутри шаблона.
-
-`preview`, будущие `published` и `editor` должны передавать в один компонент разные источники данных и адаптеры действий. Сейчас существуют только preview-маршрут и preview-адаптер: публикация, редактор и сетевые интеграции не реализованы.
-
-## Прокрутка и изоляция
-
-Preview имеет собственный fixed полноэкранный scrollport. `getSiteScrollport` сначала выбирает его, поэтому существующие Motion-компоненты используют правильный viewport. Основной mobile scrollport и desktop window сохраняют позиции по history key в памяти; при POP после закрытия preview позиция восстанавливается. Перезагрузка браузера не сохраняет память прокрутки, но сама прямая ссылка работает при SPA fallback на хостинге.
-
-Настройки `theme` ограничены `accent`, `background`, `text` (цвета `#rrggbb`) и `font` (`default`/`system`); произвольные стили из данных не исполняются. CSS шаблона изолирован корневым контейнером и локальными custom properties. Шрифты имеют собственные имена и загружаются только после открытия шаблона. Нельзя рассчитывать на выгрузку CSS при выходе с маршрута. Исходный `templates/WeddingInvite` вне приложения сохранён как эталон. Основная фотография получена из реально используемого исходником `collage1.png`, оптимизирована в WebP 960×1440; одноимённый маленький исходный WebP оказался другой фотографией и не используется. Forum, который оригинал получал из [Google Fonts](https://fonts.googleapis.com/css2?family=Forum&display=swap), сохранён локально с лицензией OFL; runtime не обращается к Google Fonts.
-
-## Проверки
-
-Из `client`:
+Из корня Git-проекта:
 
 ```sh
-npm run lint
-npm run build
-node --test src/templates/*.test.js src/entities/invitation/model/*.test.js src/features/attendance/model/*.test.js src/app/router/previewRegistry.test.js
+npm --prefix templates/wedding/wedding-invite ci
+npm --prefix templates/wedding/wedding-invite run dev
+npm --prefix templates/wedding/wedding-invite run lint
+npm --prefix templates/wedding/wedding-invite run build
+npm --prefix templates/wedding/wedding-invite run preview
 ```
 
-Для UI проверять 1440/390/320 px, изменение количества/длины данных, скрытие/перестановку секций, прямую ссылку и refresh, Back/Forward, отсутствие утечки стилей в каталог, reduced motion и отсутствие IntersectionObserver. Реальное визуальное совпадение проверять сравнением с исходником, а не только успешной сборкой.
+[Manifest](../templates/wedding/wedding-invite/manifest.json) сохраняет ID `wedding-invite`. [Defaults](../templates/wedding/wedding-invite/defaults.json) и [схема](../templates/wedding/wedding-invite/schema.json) описывают имена, дату с явным смещением и зону, порядок и видимость секций, тексты, цвета и ключи встроенных фото и музыки. Внешняя ссылка на карту допускает HTTPS; произвольные URL для фото и аудио не принимаются. Заставка, музыка по действию гостя, календарь и таймер используют одну конфигурацию; музыка не запускается до пользовательского действия.
 
-### Фактически выполнено при интеграции (02.12.2026)
+Релиз `wedding-invite@1.0.0` зарегистрирован в локальной БД с ценой 2 500 ₽; запись и сборки не хранятся в Git. Чтобы воспроизвести на чистой установке, после установки серверных и шаблонных зависимостей выполни:
 
-- `npm run lint`, `npm run build`, `git diff --check` — успешно.
-- 11 новых Node-тестов модели события/анкеты/реестра и 11 регрессионных тестов существующей формы заказа — успешно.
-- Chrome headless через CDP: 1440/390/320 px, открытие, отсутствие горизонтальной прокрутки всего preview и сломанных изображений, загрузка всех локальных шрифтов, музыка после пользовательского жеста. Production-сборка дополнительно проверена на трёх ширинах, включая сенсорное открытие, открытие клавишей Enter с переводом фокуса на обложку и доступность возврата с клавиатуры. Прорисовка линии расписания подтверждена изменением `stroke-dashoffset` от 1 через промежуточное значение к 0 при прокрутке.
-- Прямой URL, refresh, unknown slug, блокировка запроса чанка → error state → разблокировка и повторная загрузка — успешно. Повторная загрузка перезапускает документ, поскольку браузер может кешировать неудачный ES-module import.
-- Back восстанавливает проверенную позицию каталога 100 px на desktop и mobile; Forward создаёт preview с `scrollTop: 0`.
-- Пустая анкета выдаёт ошибки; валидная показывает только демо-статус. В проверенных сценариях нет POST и записей в localStorage/sessionStorage, URL не содержит введённого имени.
-- JSON round-trip, три длинных имени, девять пунктов расписания, обратный порядок секций, скрытые пожелания, отсутствующее фото, пустые необязательные секции — без runtime-ошибок и горизонтальной прокрутки. Пустые блоки и заголовки не рендерятся.
-- Reduced motion + удалённый IntersectionObserver: все девять секций доступны после открытия; скрытых секций нет. При прямом посещении каталога не запрашиваются реализация, demo, музыка и специальные шрифты приглашения.
-- Сняты скриншоты React-страницы и исходника; размеры, оформление и ресурсы сверены по исходным SCSS. Попиксельное совпадение и работа на физических iOS/Android-устройствах не подтверждались.
+```sh
+npm run category:create -- wedding --name "Свадьба"
+npm run template:register -- wedding/wedding-invite --price-minor 250000
+npm run template:list -- --category wedding
+```
 
-Временные CDP-артефакты исключены из Git, профиль браузера — также из ESLint. Удаление/перемещение одного временного профиля на данной Windows-машине оказалось заблокировано; попытка восстановления прав автоматически откатила все изменения. Это ограничение окружения, не runtime-зависимость приложения.
+См. [формат регистрации](TEMPLATE_STANDARD.md#cli-и-регистрация). Это не меняет действующий публичный URL: новый API выдаёт метаданные, но не публикует сборки.
+
+Обе цели рендерят одни и те же виджеты. `dist-preview` использует defaults и watermark, `dist-published` требует валидный `invitation.json` рядом с `index.html`, без watermark и канала редактора. Для локальной проверки published помести публичный тестовый снимок в отдельно обслуживаемую копию артефакта по [формату снимка](TEMPLATE_STANDARD.md#preview-published-и-поставка); сборка сама его не генерирует. Новый RSVP сохраняет вид секции, но поля и кнопка отключены: нет формы отправки, запроса или имитации успеха, ответы не собираются.
+
+## Временный прежний запуск
+
+Из корня Git-проекта:
+
+```sh
+npm --prefix client/src/templates/WeddingInvite ci
+npm --prefix client/src/templates/WeddingInvite run dev
+npm --prefix client/src/templates/WeddingInvite run build
+npm --prefix client run templates:publish -- WeddingInvite wedding-invite
+```
+
+Последняя команда перезаписывает только управляемое ранее опубликованное демо. Для проверки: `npm --prefix client/src/templates/WeddingInvite run lint` и `npm --prefix client/src/templates/WeddingInvite test`.
+
+## Контракт данных прежней реализации
+
+- [`demoData.js`](../client/src/templates/WeddingInvite/config/demoData.js) показывает `version`, `id`, `templateId`, `event`, `sections`, `theme` и ресурсы. `event.startsAt` — абсолютная дата с явным UTC offset; `event.timeZone` — IANA-зона для отображения. Обложка, календарь и таймер используют одну дату. При её изменении согласуй отдельно тексты сроков анкеты и расписание.
+- `sections[]` содержит стабильные `id`, `type`, `enabled`, `variant`, `data`; порядок определяет рендер, неизвестные или отключённые секции пропускаются. Секции: cover, introduction, calendar, location, timeline, dress-code, attendance, wishes, countdown. Этот формат относится только к WeddingInvite, а не ко всем категориям.
+- Поля RSVP: `text`, `radio`, `checkbox`; `options` — `{ value, label }`. Preview-адаптер не отправляет данные на сервер и не означает реальную доставку. Runtime RSVP не реализован. Цветовые токены ограничены `#rrggbb`, `theme.font` — `default`/`system`.
+- Исходный внешний HTML/SCSS WeddingInvite — справочный дизайн, не часть Git-проекта. При переносе сравнивай прямую загрузку и возвращение в каталог, длинные данные и скрытые секции, изображения/шрифты, клавиатуру, размеры 1440/390/320 px и reduced motion. HTTP-проверка сама по себе не доказывает визуальный паритет.

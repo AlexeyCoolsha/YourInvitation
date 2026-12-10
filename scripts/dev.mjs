@@ -1,0 +1,17 @@
+import { createRequire } from 'node:module'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import { startApi } from '../server/src/index.js'
+
+const client = new URL('../client/', import.meta.url)
+const fromClient = createRequire(new URL('package.json', client))
+const { createServer } = await import(pathToFileURL(fromClient.resolve('vite')).href)
+
+const api = await startApi()
+try {
+  const vite = await createServer({ root: fileURLToPath(client), configLoader: 'runner' })
+  await vite.listen()
+  vite.printUrls()
+} catch (error) {
+  api.close()
+  throw error
+}

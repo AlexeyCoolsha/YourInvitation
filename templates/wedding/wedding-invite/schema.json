@@ -1,0 +1,227 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Содержание приглашения «Тёплая история»",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["event", "sections"],
+  "properties": {
+    "event": { "$ref": "#/$defs/event" },
+    "sections": {
+      "title": "Разделы в порядке показа",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 9,
+      "items": { "$ref": "#/$defs/section" },
+      "allOf": [
+        { "not": { "contains": { "$ref": "#/$defs/coverSection" }, "minContains": 2 } },
+        { "not": { "contains": { "$ref": "#/$defs/introductionSection" }, "minContains": 2 } },
+        { "not": { "contains": { "$ref": "#/$defs/calendarSection" }, "minContains": 2 } },
+        { "not": { "contains": { "$ref": "#/$defs/locationSection" }, "minContains": 2 } },
+        { "not": { "contains": { "$ref": "#/$defs/timelineSection" }, "minContains": 2 } },
+        { "not": { "contains": { "$ref": "#/$defs/dressCodeSection" }, "minContains": 2 } },
+        { "not": { "contains": { "$ref": "#/$defs/attendanceSection" }, "minContains": 2 } },
+        { "not": { "contains": { "$ref": "#/$defs/wishesSection" }, "minContains": 2 } },
+        { "not": { "contains": { "$ref": "#/$defs/countdownSection" }, "minContains": 2 } }
+      ]
+    },
+    "music": { "$ref": "#/$defs/music" },
+    "theme": { "$ref": "#/$defs/theme" }
+  },
+  "$defs": {
+    "label": { "type": "string", "minLength": 1, "maxLength": 160, "pattern": "\\S", "x-ui-widget": "text" },
+    "text": { "type": "string", "minLength": 1, "maxLength": 2000, "pattern": "\\S", "x-ui-widget": "textarea" },
+    "color": { "type": "string", "pattern": "^#[a-fA-F0-9]{6}$", "x-ui-widget": "text" },
+    "event": {
+      "title": "Событие",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "startsAt", "timeZone", "locale", "participants"],
+      "properties": {
+        "title": { "title": "Название события", "$ref": "#/$defs/label" },
+        "startsAt": {
+          "title": "Дата и время свадьбы",
+          "description": "Дата и время с секундами и явным UTC-смещением, например 2027-06-13T15:00:00+03:00.",
+          "type": "string",
+          "x-ui-widget": "text",
+          "pattern": "^(?:[1-9][0-9]{3}-(?:(?:01|03|05|07|08|10|12)-(?:0[1-9]|[12][0-9]|3[01])|(?:04|06|09|11)-(?:0[1-9]|[12][0-9]|30)|02-(?:0[1-9]|1[0-9]|2[0-8]))|(?:[1-9][0-9](?:0[48]|[2468][048]|[13579][26])|(?:[2468][048]|[13579][26])00)-02-29)T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:Z|[+-](?:(?:0[0-9]|1[0-3]):[0-5][0-9]|14:00))$"
+        },
+        "timeZone": {
+          "title": "Часовой пояс события",
+          "description": "Идентификатор IANA, например Europe/Moscow или UTC; если браузер его не знает, используется смещение даты события.",
+          "type": "string", "maxLength": 64, "pattern": "^(?:UTC|[A-Za-z_]+(?:/[A-Za-z0-9_+-]+)+)$", "x-ui-widget": "text"
+        },
+        "locale": { "title": "Язык даты", "type": "string", "enum": ["ru-RU", "en-US"], "x-ui-widget": "select" },
+        "participants": {
+          "title": "Имена пары",
+          "type": "array", "minItems": 2, "maxItems": 2,
+          "items": { "title": "Имя", "type": "string", "minLength": 1, "maxLength": 60, "pattern": "\\S", "x-ui-widget": "text" }
+        }
+      }
+    },
+    "music": {
+      "title": "Музыка",
+      "type": "object", "additionalProperties": false, "required": ["track"],
+      "properties": {
+        "track": { "title": "Дорожка шаблона", "type": "string", "enum": ["wedding-theme"], "x-ui-widget": "select" },
+        "playLabel": { "title": "Включение музыки", "$ref": "#/$defs/label" },
+        "pauseLabel": { "title": "Выключение музыки", "$ref": "#/$defs/label" }
+      }
+    },
+    "theme": {
+      "title": "Оформление",
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "accent": { "title": "Акцент", "$ref": "#/$defs/color" },
+        "background": { "title": "Фон бумаги", "$ref": "#/$defs/color" },
+        "text": { "title": "Цвет текста", "$ref": "#/$defs/color" },
+        "font": { "title": "Шрифт основного текста", "type": "string", "enum": ["default", "system"], "x-ui-widget": "select" }
+      }
+    },
+    "section": {
+      "type": "object", "additionalProperties": false, "required": ["type", "enabled", "data"],
+      "properties": {
+        "type": { "title": "Тип раздела", "type": "string", "enum": ["cover", "introduction", "calendar", "location", "timeline", "dress-code", "attendance", "wishes", "countdown"], "x-ui-widget": "select" },
+        "enabled": { "title": "Показывать раздел", "type": "boolean", "x-ui-widget": "checkbox" },
+        "data": { "title": "Содержание раздела", "type": "object" }
+      },
+      "oneOf": [
+        { "$ref": "#/$defs/coverSection" }, { "$ref": "#/$defs/introductionSection" }, { "$ref": "#/$defs/calendarSection" },
+        { "$ref": "#/$defs/locationSection" }, { "$ref": "#/$defs/timelineSection" }, { "$ref": "#/$defs/dressCodeSection" },
+        { "$ref": "#/$defs/attendanceSection" }, { "$ref": "#/$defs/wishesSection" }, { "$ref": "#/$defs/countdownSection" }
+      ]
+    },
+    "coverSection": {
+      "title": "Обложка", "type": "object", "required": ["type", "data"],
+      "properties": { "type": { "const": "cover" }, "data": { "$ref": "#/$defs/cover" } }
+    },
+    "introductionSection": {
+      "title": "Приветствие", "type": "object", "required": ["type", "data"],
+      "properties": { "type": { "const": "introduction" }, "data": { "$ref": "#/$defs/textBlock" } }
+    },
+    "calendarSection": {
+      "title": "Календарь", "type": "object", "required": ["type", "data"],
+      "properties": { "type": { "const": "calendar" }, "data": { "type": "object", "additionalProperties": false } }
+    },
+    "locationSection": {
+      "title": "Локация", "type": "object", "required": ["type", "data"],
+      "properties": { "type": { "const": "location" }, "data": { "$ref": "#/$defs/location" } }
+    },
+    "timelineSection": {
+      "title": "Расписание", "type": "object", "required": ["type", "data"],
+      "properties": { "type": { "const": "timeline" }, "data": { "$ref": "#/$defs/timeline" } }
+    },
+    "dressCodeSection": {
+      "title": "Дресс-код", "type": "object", "required": ["type", "data"],
+      "properties": { "type": { "const": "dress-code" }, "data": { "$ref": "#/$defs/dressCode" } }
+    },
+    "attendanceSection": {
+      "title": "Анкета гостя (без отправки)", "type": "object", "required": ["type", "data"],
+      "properties": { "type": { "const": "attendance" }, "data": { "$ref": "#/$defs/attendance" } }
+    },
+    "wishesSection": {
+      "title": "Просьбы", "type": "object", "required": ["type", "data"],
+      "properties": { "type": { "const": "wishes" }, "data": { "$ref": "#/$defs/wishes" } }
+    },
+    "countdownSection": {
+      "title": "Обратный отсчёт", "type": "object", "required": ["type", "data"],
+      "properties": { "type": { "const": "countdown" }, "data": { "$ref": "#/$defs/countdown" } }
+    },
+    "textBlock": {
+      "type": "object", "additionalProperties": false, "required": ["title", "text"],
+      "properties": { "title": { "$ref": "#/$defs/label" }, "text": { "$ref": "#/$defs/text" } }
+    },
+    "cover": {
+      "type": "object", "additionalProperties": false, "required": ["image"],
+      "properties": {
+        "image": { "title": "Фото пары из набора шаблона", "type": "string", "enum": ["couple"], "x-ui-widget": "select" },
+        "introImage": { "title": "Фото заставки из набора шаблона", "type": "string", "enum": ["intro", "couple"], "x-ui-widget": "select" },
+        "imageAlt": { "title": "Описание фотографии", "$ref": "#/$defs/label" },
+        "openLabel": { "title": "Подпись кнопки открытия", "$ref": "#/$defs/label" }
+      }
+    },
+    "location": {
+      "type": "object", "additionalProperties": false, "required": ["title", "name", "address"],
+      "properties": {
+        "title": { "$ref": "#/$defs/label" }, "name": { "$ref": "#/$defs/label" }, "address": { "$ref": "#/$defs/label" },
+        "image": { "title": "Фото локации из набора шаблона", "type": "string", "enum": ["restaurant"], "x-ui-widget": "select" },
+        "mapLabel": { "title": "Подпись ссылки на карту", "$ref": "#/$defs/label" },
+        "mapUrl": {
+          "title": "Ссылка на карту (HTTPS)", "type": "string", "maxLength": 2048,
+          "pattern": "^https://[a-zA-Z0-9-]+(?:\\.[a-zA-Z0-9-]+)+(?::[0-9]{1,5})?(?:[/?#][^\\s\\\\]*)?$", "x-ui-widget": "text"
+        }
+      }
+    },
+    "timeline": {
+      "type": "object", "additionalProperties": false, "required": ["title", "items"],
+      "properties": {
+        "title": { "$ref": "#/$defs/label" },
+        "items": {
+          "type": "array", "minItems": 1, "maxItems": 20,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["time", "title", "text"],
+            "properties": {
+              "time": { "title": "Время или интервал", "type": "string", "pattern": "^(?:[01][0-9]|2[0-3]):[0-5][0-9](?:[–-](?:[01][0-9]|2[0-3]):[0-5][0-9])?$", "x-ui-widget": "text" },
+              "title": { "$ref": "#/$defs/label" }, "text": { "$ref": "#/$defs/text" }
+            }
+          }
+        }
+      }
+    },
+    "dressCode": {
+      "type": "object", "additionalProperties": false, "required": ["title", "text", "colors"],
+      "properties": {
+        "title": { "$ref": "#/$defs/label" }, "text": { "$ref": "#/$defs/text" },
+        "colors": {
+          "type": "array", "minItems": 1, "maxItems": 8,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["label", "value"],
+            "properties": { "label": { "$ref": "#/$defs/label" }, "value": { "$ref": "#/$defs/color" } }
+          }
+        }
+      }
+    },
+    "attendance": {
+      "type": "object", "additionalProperties": false, "required": ["title", "text", "submitLabel", "fields"],
+      "properties": {
+        "title": { "$ref": "#/$defs/label" }, "text": { "$ref": "#/$defs/text" },
+        "submitLabel": { "title": "Подпись отключённой кнопки", "$ref": "#/$defs/label" },
+        "fields": {
+          "type": "array", "minItems": 1, "maxItems": 10,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["type", "label"],
+            "properties": {
+              "type": { "type": "string", "enum": ["text", "radio", "checkbox"], "x-ui-widget": "select" },
+              "label": { "$ref": "#/$defs/label" },
+              "required": { "title": "Показывать звёздочку", "type": "boolean", "x-ui-widget": "checkbox" },
+              "placeholder": { "$ref": "#/$defs/label" },
+              "options": { "type": "array", "minItems": 1, "maxItems": 20, "uniqueItems": true, "items": { "$ref": "#/$defs/label" } }
+            },
+            "if": { "properties": { "type": { "const": "text" } } },
+            "then": { "properties": { "options": false } },
+            "else": { "required": ["options"], "properties": { "options": true, "placeholder": false } }
+          }
+        }
+      }
+    },
+    "wishes": {
+      "type": "object", "additionalProperties": false, "required": ["title", "items"],
+      "properties": {
+        "title": { "$ref": "#/$defs/label" },
+        "items": { "type": "array", "minItems": 1, "maxItems": 10, "items": { "$ref": "#/$defs/textBlock" } }
+      }
+    },
+    "countdown": {
+      "type": "object", "additionalProperties": false, "required": ["title", "label", "labels"],
+      "properties": {
+        "title": { "$ref": "#/$defs/label" }, "label": { "$ref": "#/$defs/label" },
+        "labels": {
+          "type": "object", "additionalProperties": false, "required": ["days", "hours", "minutes", "seconds"],
+          "properties": {
+            "days": { "$ref": "#/$defs/label" }, "hours": { "$ref": "#/$defs/label" },
+            "minutes": { "$ref": "#/$defs/label" }, "seconds": { "$ref": "#/$defs/label" }
+          }
+        }
+      }
+    }
+  }
+}
