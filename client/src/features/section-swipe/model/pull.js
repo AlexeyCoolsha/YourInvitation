@@ -1,5 +1,5 @@
 export const threshold = 56;
-export const minimumDuration = 200;
+export const minimumDuration = 280;
 const cancelDistance = 72;
 const rearmDistance = 24;
 const releaseFloor = 36;
