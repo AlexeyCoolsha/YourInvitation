@@ -11,7 +11,7 @@
 }
 
 .logo__text {
-  font: 280 17px/1.2 var(--sans);
+  font: 280 15px/1.2 var(--sans);
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
@@ -19,7 +19,7 @@
 @media (min-width: 831px) and (max-width: 1100px) {
   .logo__text {
     max-width: 9em;
-    font-size: 15px;
+    font-size: 13px;
     letter-spacing: 0.07em;
   }
 }
