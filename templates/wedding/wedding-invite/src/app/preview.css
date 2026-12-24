@@ -1,8 +1,8 @@
-.catalog-back {
+.catalog-back,
+span.template-sdk-watermark {
   position: fixed;
   z-index: 10000;
   top: max(10px, env(safe-area-inset-top));
-  left: 12px;
   padding: 0 14px;
   border: 1px solid #ffffff59;
   border-radius: 24px;
@@ -10,5 +10,13 @@
   color: white;
   font: 14px/42px system-ui, sans-serif;
   text-decoration: none;
+}
+
+.catalog-back {
+  left: 12px;
   cursor: pointer;
+}
+
+span.template-sdk-watermark {
+  right: 12px;
 }

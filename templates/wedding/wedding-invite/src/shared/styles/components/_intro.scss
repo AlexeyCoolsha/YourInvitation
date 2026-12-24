@@ -41,7 +41,7 @@
     min-height: 100%;
     gap: 24px;
     width: 100%;
-    padding: clamp(64px, 16dvh, 160px) 20px max(clamp(24px, 5dvh, 64px), env(safe-area-inset-bottom));
+    padding: clamp(64px, 16dvh, 160px) 20px max(clamp(32px, min(12dvh, 7dvh + 4vw), 128px), env(safe-area-inset-bottom));
     background-color: rgba($color: #000000, $alpha: 0.7);
   }
 
