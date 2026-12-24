@@ -32,9 +32,13 @@
 @media (max-width: 830px) {
   .root {
     min-block-size: 168px;
-    margin-inline: 20px;
-    padding: 36px 24px 20px;
-    border-radius: 14px;
+    margin: 48px 20px 0;
+    padding: 52px 24px 24px;
+    border-radius: 18px;
+  }
+
+  .backdrop {
+    object-position: 80% center;
   }
 
   .heading {
@@ -45,7 +49,13 @@
   .description {
     --paragraph-size: 0.875rem;
     --paragraph-line-height: 21px;
-    max-inline-size: 270px;
-    margin-block-start: 14px;
+    max-inline-size: 240px;
+    margin-block-start: 10px;
   }
+}
+
+:global([data-theme='dark']) .root { background: var(--bg); }
+
+@media (max-width: 830px) {
+  :global([data-theme='dark']) .backdrop { object-position: 17% center; }
 }

@@ -8,7 +8,7 @@
   --paragraph-size: 0.9375rem;
   --paragraph-line-height: 22px;
   --paragraph-tracking: 0.1em;
-  --paragraph-color: #bda590;
+  --paragraph-color: var(--accent);
   text-transform: uppercase;
   margin-block-start: 3px;
 }
@@ -17,23 +17,24 @@
   --heading-size: clamp(2.625rem, 4.445vw, 4rem);
   --heading-line-height: 1.0625;
   --heading-tracking: -0.013em;
-  --heading-color: #111;
+  --heading-color: var(--text-h);
   margin-block-start: 13px;
 }
 
 .description {
   --paragraph-size: 1.125rem;
   --paragraph-line-height: 28px;
-  --paragraph-color: #6e6962;
-  max-inline-size: 440px;
+  --paragraph-color: var(--text);
+  max-inline-size: min(440px, 46vw);
   margin-block-start: 20px;
 }
 
-.cta {
+:global([data-theme='light']) .cta {
   --button-background-color: #2a2928;
-  --button-color: #fcfaf6;
-  --text-h-hover: #1a1a1a;
   --text-h-active: #111;
+}
+
+.cta {
   min-block-size: 48px;
   min-inline-size: 200px;
   margin-block-start: 40px;
@@ -42,7 +43,7 @@
 .caption {
   --paragraph-size: 0.875rem;
   --paragraph-line-height: 20px;
-  --paragraph-color: #99928a;
+  --paragraph-color: var(--text--secondary);
   margin-block-start: 12px;
 }
 

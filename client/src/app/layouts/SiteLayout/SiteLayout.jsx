@@ -18,14 +18,14 @@ const isServerMobile = () => false;
 function SiteLayout({ children }) {
   const mobile = useSyncExternalStore(subscribeToLayout, isMobile, isServerMobile);
   const { pathname } = useLocation();
-  const hideMobileHeader = ['/about', '/contacts'].includes(pathname.replace(/\/+$/, ''));
+  const hideMobileHeader = ['/templates', '/about', '/contacts'].includes(pathname.replace(/\/+$/, ''));
   return (
     <Container className={styles.root}>
       <div id={siteScrollportId} className={styles.scrollport}>
         <Header showNavigation={!mobile} hideOnMobile={hideMobileHeader} />
         {children}
       </div>
-      {mobile && <HeaderNavigation />}
+      {mobile && <HeaderNavigation mobile />}
     </Container>
   );
 }

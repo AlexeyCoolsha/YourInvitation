@@ -1,0 +1,46 @@
+.toggle {
+  display: grid;
+  place-items: center;
+  align-self: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  color: var(--text-tab);
+  background: transparent;
+  view-transition-name: theme-toggle;
+}
+
+.toggle:hover {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.toggle svg, .disc {
+  transform-origin: center;
+  transition: transform var(--motion-duration-page) var(--motion-ease-out);
+}
+
+.toggle svg { transform: rotate(8deg); }
+.cutout { transition: transform var(--motion-duration-page) var(--motion-ease-out); }
+.ray {
+  transform-origin: 16px 6px;
+  transform: scaleY(0);
+  transition: transform var(--motion-duration-micro) ease-in;
+}
+
+:global([data-theme='dark']) .toggle {
+  color: var(--accent);
+}
+
+:global([data-theme='dark']) .toggle svg { transform: rotate(0); }
+:global([data-theme='dark']) .disc { transform: scale(0.7); }
+:global([data-theme='dark']) .cutout { transform: translate(15px, -15px); }
+:global([data-theme='dark']) .ray {
+  transform: scaleY(1);
+  transition-delay: calc(var(--motion-duration-fast) + var(--i) * var(--motion-duration-micro) / 12);
+}
+
+@media (max-width: 830px) {
+  .toggle svg { width: 24px; height: 24px; }
+}

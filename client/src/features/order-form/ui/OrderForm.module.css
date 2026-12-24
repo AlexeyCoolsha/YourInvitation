@@ -49,7 +49,14 @@
 .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--accent); }
 .field input:disabled, .field textarea:disabled, .field select:disabled { cursor: not-allowed; }
 @media (forced-colors: active) { .consentLabel input { appearance: auto; } .consentLabel input::after { display: none; } }
-@media (prefers-color-scheme: dark) { .root { --form-error: #f2a497; } }
+:global([data-theme='dark']) .root { --form-error: #f2a497; }
+@media (min-width: 831px) {
+  .root { container-type: inline-size; }
+  @container (max-width: 500px) {
+    :is([for="order-method"], [for="order-contact"], [for="order-eventType"], [for="order-template"]) { min-block-size: 48px; }
+  }
+}
+
 @media (max-width: 830px) {
   .fields { grid-template-columns: minmax(0, 1fr); row-gap: 10px; }
   .field { gap: 10px; }

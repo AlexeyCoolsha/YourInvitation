@@ -40,11 +40,17 @@
 
 @media (max-width: 830px) {
   .root {
-    min-block-size: 38px;
-    padding: 8px 17px;
-    border-radius: 14px;
+    min-block-size: 34px;
+    padding: 6px 15px;
+    overflow-wrap: anywhere;
+    max-inline-size: 100%;
     font-size: 0.75rem;
     line-height: 20px;
+  }
+
+  .root:has(.icon) {
+    padding-inline: 7px;
+    font-size: 0.6875rem;
   }
 
   .icon {
@@ -58,3 +64,5 @@
     min-block-size: 44px;
   }
 }
+
+:global([data-theme='dark']) .root[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); }
