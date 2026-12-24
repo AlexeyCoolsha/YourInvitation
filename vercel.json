@@ -1,0 +1,13 @@
+{
+  "framework": "vite",
+  "installCommand": "npm ci && npm --prefix templates/wedding/wedding-invite ci",
+  "buildCommand": "VITE_TEMPLATE_CATALOG=legacy npm run build && npm --prefix templates/wedding/wedding-invite run build:preview && mkdir -p client/dist/templates && cp -R templates/wedding/wedding-invite/dist-preview client/dist/templates/wedding-invite",
+  "outputDirectory": "client/dist",
+  "rewrites": [
+    { "source": "/templates", "destination": "/index.html" },
+    { "source": "/about", "destination": "/index.html" },
+    { "source": "/contacts", "destination": "/index.html" },
+    { "source": "/personal-data-consent", "destination": "/index.html" },
+    { "source": "/privacy-policy", "destination": "/index.html" }
+  ]
+}
