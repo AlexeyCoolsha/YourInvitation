@@ -43,6 +43,10 @@
 
 @media (min-width: 831px) and (max-width: 1199px) {
   .scene { --focus: 68%; }
+
+  :global([data-theme='dark']) .background {
+    mask-image: linear-gradient(to right, transparent 38%, black 64%);
+  }
 }
 
 @media (max-width: 830px) {
@@ -56,6 +60,10 @@
 
   :global([data-theme='dark']) .original {
     clip-path: inset(48.71% 6.57% 9.84% 57.72% round 5.3% / 3%);
+  }
+
+  :global([data-theme='dark']) .background {
+    mask-image: linear-gradient(transparent 10%, rgb(0 0 0 / 35%) 45%, black 75%);
   }
 
   :global([data-theme='dark']) .background::after {
