@@ -9,7 +9,7 @@ function SiteNavigation({ mobile = false }) {
       {navigationLinks.map((link) => (
         <NavigationLink key={link.to} {...link} />
       ))}
-      <ThemeToggle mobile={mobile} className={mobile ? navigationItemClass : styles.theme} />
+      {mobile && <ThemeToggle mobile className={navigationItemClass} />}
     </nav>
   );
 }

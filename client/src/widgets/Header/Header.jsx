@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import ThemeToggle from '@/features/theme-toggle';
 import Button from '@su/Button';
 import Logo from '@su/Logo';
 import Wrapper from '@su/Wrapper';
@@ -12,6 +13,7 @@ function Header({ navigation, hideOnMobile = false }) {
           <Logo />
           {navigation}
           <div className={styles.actions}>
+            {navigation && <ThemeToggle />}
             <Button as={Link} to="/contacts" className={styles.orderAction}>
               заказать приглашение
             </Button>

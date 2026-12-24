@@ -26,6 +26,7 @@
 .toggle,
 .mobile {
   cursor: pointer;
+  view-transition-name: theme-toggle;
 }
 
 .toggle:focus-visible {

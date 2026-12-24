@@ -1,5 +1,5 @@
 .wrapper {
   margin: 0 auto;
-  max-width: 1280px;
+  max-width: clamp(1280px, calc(83.333vw + 48px), 1648px);
   padding: 0 24px;
 }

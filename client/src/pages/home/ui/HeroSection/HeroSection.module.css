@@ -1,8 +1,8 @@
 .root {
   position: relative;
   isolation: isolate;
-  min-block-size: 627px;
-  padding: 54px clamp(24px, 8.333vw, 120px) 60px;
+  min-block-size: clamp(627px, 40vw, 768px);
+  padding: clamp(54px, 20vw - 234px, 150px) clamp(24px, 8.333vw, 160px) 60px;
   background-color: #e1d7cd;
 }
 
