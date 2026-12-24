@@ -10,7 +10,7 @@
   flex-direction: column;
   text-align: center;
   color: abs.$color-white;
-  overflow: hidden;
+  overflow: auto;
 
   background-color: black;
 
@@ -38,9 +38,10 @@
     flex-direction: column;
     justify-content: space-between;
     align-items: center;
-    height: 100%;
+    min-height: 100%;
+    gap: 24px;
     width: 100%;
-    padding: 10rem 5rem 15rem 5rem;
+    padding: clamp(64px, 16dvh, 160px) 20px max(clamp(24px, 5dvh, 64px), env(safe-area-inset-bottom));
     background-color: rgba($color: #000000, $alpha: 0.7);
   }
 
@@ -49,11 +50,11 @@
       flex-direction: column;
       align-items: center;
 
-      font-size: clamp(90px, 18vw, 140px);
+      font-size: min(16dvh, clamp(90px, 18vw, 140px));
       font-weight: 200;
       line-height: 1;
 
-      gap: 40px;
+      gap: min(4dvh, 40px);
 }
   &_title span {
   display: block;
@@ -67,7 +68,7 @@
   }
 
   &__button {
-    padding: 1rem 6rem;
+    padding: 1rem clamp(24px, 6vw, 96px);
     font-size: 1rem;
     background: transparent;
     border: 1px solid abs.$color-white;
@@ -88,12 +89,4 @@
 
 body.no-scroll {
   overflow: hidden;
-}
-
-@media screen and (max-width: 800px) {
-  .intro-overlay {
-    &__content {
-      padding: 10rem 2rem 5rem 2rem;
-    }
-  }
 }

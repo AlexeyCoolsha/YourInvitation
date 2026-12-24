@@ -34,7 +34,7 @@ export const templates = [
     preview: {
       src: weddingPreview,
       width: 375,
-      height: 588,
+      height: 805,
       alt: 'Первый экран приглашения «Тёплая история»',
       objectPosition: 'center top',
     },

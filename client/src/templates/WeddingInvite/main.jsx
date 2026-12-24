@@ -8,5 +8,5 @@ import './lib/motion/motionTokens.css';
 
 document.title = invitation.event.title || 'Приглашение';
 createRoot(document.getElementById('root')).render(
-  <StrictMode><WeddingInvite invitation={invitation} attendanceAdapter={previewAttendanceAdapter} /></StrictMode>,
+  <StrictMode><a className="catalog-back" href="/templates">← К макетам</a><WeddingInvite invitation={invitation} attendanceAdapter={previewAttendanceAdapter} /></StrictMode>,
 );

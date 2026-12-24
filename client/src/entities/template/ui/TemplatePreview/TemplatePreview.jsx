@@ -8,7 +8,7 @@ function TemplatePreview({ preview, priority = false }) {
       <PhoneMockup className={styles.phone}>
         {preview.src ? (
           <img
-            className={[styles.image, preview.isPlaceholder && styles.photo].filter(Boolean).join(' ')}
+            className={styles.image}
             src={preview.src}
             srcSet={preview.srcSet}
             sizes={preview.srcSet ? '(max-width: 830px) 72px, 131px' : undefined}

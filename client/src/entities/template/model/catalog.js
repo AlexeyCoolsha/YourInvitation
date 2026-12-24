@@ -27,7 +27,7 @@ export function adaptCatalog(categories, templates, siteOrigin) {
       const { demoUrl, src } = previewLinks(row, siteOrigin);
       return {
         id, name, categoryId: category, price: priceMinor / 100, demoUrl,
-        preview: { src, width: 375, height: 588, alt: `Обложка «${name}»`, objectPosition: 'center top' },
+        preview: { src, width: 375, height: 805, alt: `Обложка «${name}»`, objectPosition: 'center top' },
       };
     }),
   };

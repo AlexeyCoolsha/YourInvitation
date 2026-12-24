@@ -1,3 +1,4 @@
+import './preview.css';
 import { useEffect, useState } from 'react';
 import { createInvitationValidator } from '@your-invitation/template-sdk';
 import { PreviewTemplateProvider } from '@your-invitation/template-sdk/preview';
@@ -28,6 +29,11 @@ export default function PreviewRoot({ children, editorOrigin }) {
   return (
     <PreviewTemplateProvider manifest={manifest} defaults={sample} validate={validate}
       editorOrigin={editorOrigin}>
+      {window.self === window.top && (
+        window.location.pathname.startsWith('/preview/') && document.referrer && window.history.length > 1
+          ? <button type="button" className="catalog-back" onClick={() => window.history.back()}>← К макетам</button>
+          : <a className="catalog-back" href={new URL('/templates', editorOrigin || window.location.origin).href}>← К макетам</a>
+      )}
       {children}
     </PreviewTemplateProvider>
   );
