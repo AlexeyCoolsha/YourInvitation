@@ -1,26 +1,32 @@
 .logo {
   display: flex;
   align-items: center;
-  width: fit-content;
-  gap: 15px;
-  & .logo__image {
-    max-width: 37px;
-  }
-  & .logo__image--text {
-    max-width: 80px;
+  gap: 12px;
+  color: var(--text-tab);
+  text-decoration: none;
+}
+
+.logo__image {
+  filter: var(--art-ink, none);
+}
+
+.logo__text {
+  font: 500 20px/1.2 var(--sans);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+@media (min-width: 831px) and (max-width: 1100px) {
+  .logo__text {
+    max-width: 9em;
+    font-size: 16px;
   }
 }
 
-@media screen and (max-width: 720px) {
+@media (max-width: 830px) {
   .logo {
     flex-direction: column;
-    align-items: center;
-    gap: 10px;
+    gap: 8px;
+    text-align: center;
   }
-}
-
-.logo img { filter: var(--art-ink, none); }
-
-[data-theme='dark'] .logo .logo__image--text {
-  filter: var(--art-ink) drop-shadow(0 0 0 var(--accent));
 }
