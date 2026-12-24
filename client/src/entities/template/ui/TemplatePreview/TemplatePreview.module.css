@@ -44,3 +44,8 @@
     --phone-width: min(106px, 63.473%);
   }
 }
+
+:global([data-theme='dark']) .root {
+  background: radial-gradient(ellipse at 60% 30%, #49372b, #261e19);
+  --phone-screen-background: #f5f2eb;
+}

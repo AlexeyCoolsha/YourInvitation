@@ -1,9 +1,7 @@
+import { css } from '@invite/shared/styles/classes.js';
+import { ButtonLink } from '@invite/shared/ui/Button';
 import Heading from '@invite/shared/ui/Heading';
-import Paragraph from '@invite/shared/ui/Paragraph';
-import MotionReveal from '@invite/shared/ui/MotionReveal';
 import { getImage } from '@invite/shared/config/media.js';
-import styles from './Location.module.css';
-
 function getMapLink(value) {
   if (!value) return null;
   try {
@@ -19,18 +17,30 @@ export default function Location({ id, data }) {
   const link = getMapLink(data.mapUrl);
 
   return (
-    <MotionReveal as="section" id={id} className={styles.root}>
-      {image && <img src={image} alt={data.name} className={styles.image} width="700" height="420" loading="lazy" decoding="async" />}
-      <div className={styles.card}>
-        <Heading className={styles.title}>{data.title}</Heading>
-        <div className={styles.address}>
-          <Paragraph className={styles.name}>{data.name}</Paragraph>
-          <Paragraph className={styles.text}>{data.address}</Paragraph>
+    <section id={id} className={css('section location')}>
+      <div className={css('split split--center split--stacked')}>
+        <div className={css('split__item split__item--stacked')}>
+          {image && (
+            <figure className={css('media-frame media-frame--notch location__media')}>
+              <div className={css('media-frame__media')} style={{ backgroundImage: 'url(' + image + ')' }} />
+            </figure>
+          )}
+          <div className={css('info-card location__info-card')}>
+            <Heading className={css('info-card__title')}>{data.title}</Heading>
+            <div className={css('info-card__rows')}>
+              <span className={css('info-card__row')}>{data.name}</span>
+              <span className={css('info-card__row')}>{data.address}</span>
+            </div>
+            {link && (
+              <div className={css('info-card__button')}>
+                <ButtonLink href={link} target="_blank" rel="noopener noreferrer">
+                  {data.mapLabel || 'Открыть карту'}
+                </ButtonLink>
+              </div>
+            )}
+          </div>
         </div>
-        {link && <div className={styles.buttonRow}>
-          <a className={styles.button} href={link} target="_blank" rel="noopener noreferrer">{data.mapLabel || 'Открыть карту'}</a>
-        </div>}
       </div>
-    </MotionReveal>
+    </section>
   );
 }

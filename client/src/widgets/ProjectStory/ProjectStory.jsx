@@ -1,13 +1,16 @@
+import { useDarkTheme } from '@s/lib/useDarkTheme';
+import espresso from '@sas/images/story-espresso.webp';
 import Heading from '@su/Heading/Heading';
 import Paragraph from '@su/Paragraph/Paragraph';
 import storyImage from '@sas/images/project-story-optimized.webp';
 import styles from './ProjectStory.module.css';
 
 function ProjectStory() {
+  const dark = useDarkTheme();
   return (
     <section className={styles.root} aria-labelledby="story-title">
       <div className={styles.inner}>
-        <img className={styles.image} src={storyImage} width="540" height="405"
+        <img className={styles.image} src={dark ? espresso : storyImage} width="540" height="405"
           alt="Свадебное приглашение — начало истории проекта" decoding="async" fetchPriority="high" />
         <div className={styles.content}>
           <Heading id="story-title" className={styles.heading}>Как все началось</Heading>

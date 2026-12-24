@@ -1,16 +1,25 @@
-﻿import Heading from '@invite/shared/ui/Heading';
-import Paragraph from '@invite/shared/ui/Paragraph';
-import MotionReveal from '@invite/shared/ui/MotionReveal';
-import styles from './DressCode.module.css';
-
-export default function DressCode({ id, data = {} }) {
-  const colors = data.colors || [];
-  if (!data.text && !colors.length) return null;
-  return <MotionReveal as="section" id={id} className={styles.root}>
-    {(data.title || data.text) && <div className={styles.block}>
-      {data.title && <Heading className={styles.title}>{data.title}</Heading>}
-      {data.text && <Paragraph className={styles.text}>{data.text}</Paragraph>}
-    </div>}
-    {colors.length > 0 && <ul className={styles.palette} aria-label="Палитра дресс-кода">{colors.map((color, index) => <li key={index} className={styles.color} style={{ backgroundColor: color.value }} aria-label={color.label} title={color.label} />)}</ul>}
-  </MotionReveal>;
+import { css } from '@invite/shared/styles/classes.js';
+import { Block } from '@invite/shared/ui/Block';
+function ColorPalette({ colors = [] }) {
+  return (
+    <div className={css('dress-code__palette')}>
+      {colors.map(({ value, label }) => (
+        <div
+          key={value + label}
+          className={css('dress-code__color')}
+          role="img"
+          aria-label={label || value}
+          style={{ background: value }}
+        />
+      ))}
+    </div>
+  );
+}
+export default function DressCode({ id, data }) {
+  return (
+    <section id={id} className={css('section dress-code')}>
+      <Block title={data.title} text={data.text} />
+      <ColorPalette colors={data.colors} />
+    </section>
+  );
 }

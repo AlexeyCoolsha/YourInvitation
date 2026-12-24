@@ -3,6 +3,12 @@
   padding-block: 20px;
 }
 
+.actions {
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 1.5vw, 24px);
+}
+
 .inner {
   display: flex;
   justify-content: space-between;
@@ -23,7 +29,12 @@
     justify-content: center;
   }
 
-  .inner .orderAction {
+  .actions {
     display: none;
   }
+}
+
+@media (min-width: 831px) and (max-width: 960px) {
+  .inner { gap: 8px; }
+  .inner .orderAction { padding-inline: 14px; }
 }

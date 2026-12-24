@@ -3,6 +3,14 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <script>
+      // Apply the saved choice before the first paint.
+      const scheme = matchMedia('(prefers-color-scheme: dark)');
+      let choice;
+      try { choice = localStorage.getItem('site-theme'); } catch {}
+      document.documentElement.dataset.theme = ['light', 'dark'].includes(choice)
+        ? choice : scheme.matches ? 'dark' : 'light';
+    </script>
     <title>Твоё Приглашение</title>
     <meta
     name="description"

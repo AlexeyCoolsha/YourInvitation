@@ -3,7 +3,6 @@ import { createRoot } from 'react-dom/client';
 import { createTemplateApp } from 'template-runtime';
 import { InvitationPage } from '@invite/pages/invitation';
 import './document.css';
-import '@invite/shared/lib/motion/motionTokens.css';
 
 const root = createRoot(document.getElementById('root'));
 

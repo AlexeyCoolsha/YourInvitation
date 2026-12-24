@@ -147,9 +147,9 @@ export function openTemplateRegistry({ databasePath, artifactRoot } = {}) {
       ORDER BY sort_order, slug`).all().map(asActive)
   }
 
-  function templates({ category } = {}, publicOnly) {
+  function templates({ category } = {}, publicOnly, includeCover = false) {
     if (category !== undefined) checkedSlug(category)
-    return db.prepare(`SELECT ${templateFields} FROM templates t
+    return db.prepare(`SELECT ${templateFields}${includeCover ? ", json_extract(v.manifest_json, '$.cover') AS cover" : ""} FROM templates t
       JOIN template_categories c ON c.slug = t.category_id ${latestVersion}
       WHERE (? IS NULL OR t.category_id = ?) ${publicOnly ? 'AND t.is_active = 1 AND c.is_active = 1' : ''}
       ORDER BY c.sort_order, c.slug, t.id`).all(category ?? null, category ?? null).map(asActive)
@@ -179,7 +179,15 @@ export function openTemplateRegistry({ databasePath, artifactRoot } = {}) {
     listCategories: () => categories(false),
     listTemplates: (filter) => templates(filter, false),
     listPublicCategories: () => categories(true),
-    listPublicTemplates: (filter) => templates(filter, true),
+    listPublicTemplates: (filter, includeCover) => templates(filter, true, includeCover),
+    previewRelease(id, version) {
+      const row = db.prepare(`SELECT v.preview_path AS directory, json_extract(v.manifest_json, '$.cover') AS cover
+        FROM template_versions v JOIN templates t ON t.id = v.template_id
+        JOIN template_categories c ON c.slug = t.category_id
+        WHERE t.id = ? AND v.version = ? AND t.is_active = 1 AND c.is_active = 1`).get(id, version)
+      if (!row) return null
+      return { root, directory: row.directory, cover: row.cover }
+    },
     registerPackage(packageDir, { category, priceMinor, isActive, requireChecksum = true } = {}) {
       const { manifest, schema, defaults, checksum, files } = inspectTemplatePackage(packageDir, { requireChecksum })
       const { id, version } = manifest

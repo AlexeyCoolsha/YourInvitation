@@ -1,3 +1,4 @@
+import { createPreviewData } from '../src/app/previewData.js';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -89,4 +90,21 @@ test('published loader uses only the matching snapshot and never falls back to d
   await assert.rejects(loadPublishedInvitation(options), /Incompatible/);
   response = new Response(null, { status: 404 });
   await assert.rejects(loadPublishedInvitation(options), /not found/);
+});
+
+test('rolling public preview stays in the future across midnight, leap day and year changes', () => {
+  const original = structuredClone(defaults);
+  for (const [now, day] of [
+    ['2026-12-31T20:59:59Z', '2027-02-14'],
+    ['2026-12-31T21:00:00Z', '2027-02-15'],
+    ['2028-01-15T12:00:00Z', '2028-02-29'],
+    ['2050-06-13T00:00:00Z', '2050-07-28'],
+  ]) {
+    const sample = createPreviewData(defaults, Date.parse(now));
+    assert.ok(validateData(sample));
+    assert.equal(sample.event.startsAt, day + 'T15:00:00+03:00');
+    assert.equal(section(sample, 'calendar').markedDay, undefined);
+    assert.ok(!section(sample, 'attendance').text.includes('15 апреля 2026'));
+  }
+  assert.deepEqual(defaults, original);
 });

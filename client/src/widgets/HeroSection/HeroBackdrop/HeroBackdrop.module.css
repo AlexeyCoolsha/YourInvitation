@@ -5,22 +5,68 @@
   overflow: hidden;
   border-radius: inherit;
   pointer-events: none;
+  container-type: size;
 }
 
-.root img {
-  inline-size: 100%;
-  block-size: 100%;
-  object-fit: cover;
+/* Both layers share the original cover crop and focal point. */
+.scene {
+  --focus: 50%;
+  position: absolute;
+  width: max(100%, calc(100cqh * 1440 / 627));
+  aspect-ratio: 1440 / 627;
+  left: var(--focus);
+  top: 50%;
+  transform: translate(calc(-1 * var(--focus)), -50%);
+}
+
+.scene picture, .scene img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.background { visibility: hidden; }
+:global([data-theme='dark']) .background { visibility: visible; }
+
+/* Keep the original handset and portrait at their source coordinates. */
+:global([data-theme='dark']) .original {
+  clip-path: inset(17.23% 22.85% 24.72% 64.86% round 1.5% / 3.45%);
+}
+
+:global([data-theme='dark']) .background::after {
+  content: '';
+  position: absolute;
+  inset: 74% 21% 23% 63%;
+  background: radial-gradient(ellipse, #140903 15%, transparent 72%);
 }
 
 @media (min-width: 831px) and (max-width: 1199px) {
-  .root img {
-    object-position: 32% center;
+  .scene { --focus: 68%; }
+
+  :global([data-theme='dark']) .background {
+    mask-image: linear-gradient(to right, transparent 38%, black 64%);
   }
 }
 
 @media (max-width: 830px) {
-  .root img {
-    object-position: center bottom;
+  .scene {
+    inset: auto 0 0;
+    width: 100%;
+    aspect-ratio: 350 / 620;
+    transform: none;
+    mask-image: linear-gradient(transparent, black 15%);
+  }
+
+  :global([data-theme='dark']) .original {
+    clip-path: inset(48.71% 6.57% 9.84% 57.72% round 5.3% / 3%);
+  }
+
+  :global([data-theme='dark']) .background {
+    mask-image: linear-gradient(transparent 10%, rgb(0 0 0 / 35%) 45%, black 75%);
+  }
+
+  :global([data-theme='dark']) .background::after {
+    inset: 89% 2% 8% 53%;
   }
 }

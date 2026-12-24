@@ -39,43 +39,27 @@
   --shadow: rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    /* ========================================
-     Colors
-  ======================================== */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #191512;
+  --bg-secondary: #28211d;
+  --text: #d7c8b9;
+  --text--secondary: #bbac9e;
+  --text-h: #f6eee3;
+  --text-h-hover: #efd0ab;
+  --text-h-active: #c49361;
+  --text-tab: #e6ceb6;
+  --accent: #e1bb92;
+  --border: #625044;
+  --button-background-color: #dbab78;
+  --primary-ink: #1b110b;
+  --shadow: 0 12px 30px -6px rgb(0 0 0 / 38%);
+  --art-ink: brightness(0) saturate(100%) invert(81%) sepia(22%) saturate(620%) hue-rotate(342deg);
+}
 
-    /* Text Colors */
-    --text: #b5aa9d;
-    --text--secondary: #81766b;
-    --text-h: #e8ded0;
-
-    --text-h-hover: #f3e9dc;
-    --text-h-active: #c9b59f;
-    --text-tab: #c5a98c;
-
-    /* Background Colors */
-    --bg: #171513;
-    --bg-secondary: #211e1a;
-
-    /* Accent Colors */
-    --accent: #bda184;
-
-    /* Border Colors */
-    --border: #40372f;
-
-    /* ========================================
-     Typography
-  ======================================== */
-
-    --sans: 'Jost', 'Segoe UI', Roboto, sans-serif;
-    --heading: 'Cormorant Garamond', 'Segoe UI', Roboto, sans-serif;
-    --mono: ui-monospace, Consolas, monospace;
-
-    /* ========================================
-     Effects
-  ======================================== */
-
-    --shadow: rgba(0, 0, 0, 0.25) 0 10px 25px -5px, rgba(0, 0, 0, 0.15) 0 4px 8px -3px;
-  }
+::view-transition-group(root),
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--motion-duration-page);
+  animation-timing-function: ease-in-out;
 }

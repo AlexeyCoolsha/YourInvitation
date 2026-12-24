@@ -56,3 +56,5 @@
     --step-icon-offset: 3.5px -3px;
   }
 }
+
+.root img { filter: var(--art-ink, none); }

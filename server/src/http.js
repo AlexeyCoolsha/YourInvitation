@@ -8,11 +8,18 @@ function sendJson(response, status, payload) {
   response.end(JSON.stringify(payload))
 }
 
-export function createApiServer({ registry, reportError = console.error } = {}) {
+export function createApiServer({ registry, previewOrigin, reportError = console.error } = {}) {
   const routes = new Map([['/api/health', () => ({ status: 'ok' })]])
   if (registry) {
     routes.set('/api/template-categories', () => ({ categories: registry.listPublicCategories() }))
-    routes.set('/api/templates', () => ({ templates: registry.listPublicTemplates() }))
+    routes.set('/api/templates', () => ({
+      templates: registry.listPublicTemplates(undefined, Boolean(previewOrigin)).map(({ cover, ...template }) => {
+        if (!previewOrigin) return template
+        const { id, version } = template
+        const previewUrl = `${previewOrigin}/preview/${id}/${version}/`
+        return { ...template, previewUrl, coverUrl: previewUrl + cover }
+      }),
+    }))
   }
   return createServer((request, response) => {
     const read = routes.get(request.url?.split('?', 1)[0])

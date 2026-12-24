@@ -1,6 +1,6 @@
 .root {
   display: flex;
-  gap: 44px;
+  gap: clamp(24px, calc(20vw - 144px), 44px);
 }
 
 @media (max-width: 830px) {
@@ -9,7 +9,7 @@
     --nav-safe-area: var(--mobile-nav-safe-area, env(safe-area-inset-bottom, 0px));
 
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr)) 44px;
     grid-auto-rows: minmax(44px, 1fr);
     gap: 0;
     box-sizing: border-box;

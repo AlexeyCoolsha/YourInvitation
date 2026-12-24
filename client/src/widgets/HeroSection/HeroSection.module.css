@@ -12,7 +12,17 @@
     max-inline-size: 420px;
     margin-inline: auto;
     width: calc(100% - 40px);
-    padding: 14px 17px 40px;
+    /* Keep the last line of copy above the phone in the bottom-aligned image. */
+    --hero-width: min(100vw - 40px, 420px);
+    padding: 14px 17px calc(var(--hero-width) * 0.92 - 72px);
     border-radius: 18px;
   }
 }
+
+@media (max-width: 374px) {
+  .root {
+    padding-block-end: calc(var(--hero-width) * 0.92);
+  }
+}
+
+:global([data-theme='dark']) .root { background-color: #100b08; }

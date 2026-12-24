@@ -7,3 +7,4 @@ export { templateCategories } from './model/categories';
 export function getTemplateBySlug(slug) {
   return typeof slug === 'string' ? templates.find((template) => template.slug === slug) : undefined;
 }
+export { useTemplateCatalog } from './model/useTemplateCatalog';
