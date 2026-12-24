@@ -1,0 +1,122 @@
+@use '../abstracts' as abs;
+@use 'split';
+
+.card,
+.media-frame,
+.info-card {
+  height: 100%;
+  border-radius: 18px;
+}
+
+.media-frame__media {
+  height: 100%;
+}
+
+.card {
+  background: #ffffff;
+  min-height: 320px;
+}
+
+.media-frame {
+  position: relative;
+  padding: 10px;
+  background: abs.$color-accent;
+
+  &__media {
+    min-height: 320px;
+    border-radius: 14px;
+    width: 100%;
+    background: var(--media-image, radial-gradient(circle at 20% 20%, #ffffff 0%, #efe9e5 45%, #d8d1cc 100%));
+    background-size: cover;
+    background-position: center;
+    height: 100%;
+  }
+
+}
+
+.info-card {
+  display: grid;
+  place-items: center;
+  gap: 18px;
+  padding: 32px 28px;
+  text-align: center;
+
+  &__title {
+    margin: 0;
+    font-family: abs.$script-font-stack;
+    font-size: 42px;
+    font-weight: 400;
+  }
+
+  &__rows {
+    width: 85%;
+  }
+
+  &__row {
+    display: block;
+    padding: 12px 0 6px 0;
+    border-bottom: 1px solid abs.$color-light-gray;
+    &:last-child {
+      padding-top: 6px;
+      border: none;
+    }
+  }
+  &__button {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    &::before,
+    &::after {
+      content: '';
+      flex: 1;
+      height: 2px;
+      background: abs.$color-light-gray;
+    }
+  }
+}
+
+.location {
+  width: 100%;
+
+  &__variants {
+    display: grid;
+    gap: 42px;
+  }
+
+  &__variant {
+    display: grid;
+    gap: 18px;
+  }
+
+  &__variant-title {
+    font-size: 24px;
+    font-weight: 400;
+    margin: 0;
+  }
+
+  .split__item--stacked {
+    gap: 0;
+  }
+
+  .location__media {
+
+    padding: 0;
+
+    .media-frame__media {
+      border-radius: 18px 18px 0 0;
+    }
+  }
+
+  .location__info-card {
+    border-radius: 0 0 18px 18px;
+  }
+}
+
+@media screen and (max-width: 800px) {
+  .location {
+    &__variant {
+    }
+  }
+}

@@ -37,7 +37,7 @@ for (const target of ['preview', 'published']) {
     for (const link of links) assert.ok(link.startsWith('./') && files.includes(link.slice(2)), `Invalid entry resource: ${link}`);
 
     for (const file of files) {
-      const builtAsset = /^assets\/[\w.-]+\.(?:js|css|svg|webp|woff2|ttf|mp3)$/.test(file);
+      const builtAsset = /^assets\/[\w.-]+\.(?:js|css|svg|png|webp|woff2|ttf|mp3)$/.test(file);
       assert.ok(file === manifest.entry || file === manifest.cover || file === license || builtAsset, `Unexpected build file: ${file}`);
       if (/\.(?:html|css|js|svg)$/.test(file)) {
         const source = await readAsset(file, 'utf8');

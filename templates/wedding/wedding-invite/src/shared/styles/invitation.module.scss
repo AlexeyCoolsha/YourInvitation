@@ -1,0 +1,30 @@
+@use 'vendors/normalize';
+@use 'base/reset';
+@use 'base/base';
+@use 'base/fonts';
+@use 'base/helpers';
+@use 'base/typography';
+@use 'layout/container';
+@use 'layout/section';
+@use 'components/block';
+@use 'components/split';
+@use 'components/collage';
+@use 'components/calendar';
+@use 'components/countdown';
+@use 'components/timeline';
+@use 'components/location';
+@use 'components/wishes';
+@use 'components/dress-code';
+@use 'components/button';
+@use 'components/rsvp-form';
+@use 'components/audio-button';
+@use 'components/intro';
+@use 'components/decoration';
+@use 'components/form-section';
+html,body { margin: 0; padding: 0; min-height: 100%; }
+.container, .intro-overlay { font-family: var(--invite-font, inherit); }
+.container { color: var(--invite-text, inherit); }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .collage-stripe__svg path, .timeline-stripe__svg path { transition: none; stroke-dashoffset: 0 !important; }
+}

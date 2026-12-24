@@ -1,8 +1,0 @@
-.root { display: flex; flex-direction: column; align-items: center; gap: var(--invite-section-gap, 30px); text-align: center; margin-bottom: var(--invite-section-space, 72px); }
-.block { display: flex; flex-direction: column; align-items: center; gap: 10px; }
-.title { margin: 0; font: 200 var(--invite-title-size, 42px)/1.2 var(--invite-script); }
-.text { display: inline-block; font: inherit; max-width: 320px; margin: 0; }
-.palette { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; margin: 24px 0 0; padding: 0; }
-.color { width: 64px; height: 128px; border-radius: 4px; flex-shrink: 0; position: relative; }
-@media (max-width: 600px) { .color { width: 50px; height: 100px; } }
-@media (max-width: 350px) { .palette { gap: 20px; } }

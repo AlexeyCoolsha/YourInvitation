@@ -1,3 +1,4 @@
+import { css } from '@invite/shared/styles/classes.js';
 import { useEffect, useState } from 'react';
 import { useInvitation } from '@your-invitation/template-sdk';
 import { Cover } from '@invite/widgets/cover';
@@ -10,31 +11,58 @@ import { Attendance } from '@invite/widgets/attendance';
 import { Wishes } from '@invite/widgets/wishes';
 import { Countdown } from '@invite/widgets/countdown';
 import { getPresentation, getThemeStyle } from '../model/sections.js';
-import styles from './InvitationPage.module.css';
 
 const widgets = {
-  cover: Cover, introduction: EventIntroduction, calendar: EventCalendar, location: Location,
-  timeline: Timeline, 'dress-code': DressCode, attendance: Attendance, wishes: Wishes, countdown: Countdown,
+  cover: Cover,
+  introduction: EventIntroduction,
+  calendar: EventCalendar,
+  location: Location,
+  timeline: Timeline,
+  'dress-code': DressCode,
+  attendance: Attendance,
+  wishes: Wishes,
+  countdown: Countdown,
 };
 
-export function InvitationPage() {
-  const { data: { event, sections, theme, music } } = useInvitation();
+export function InvitationPage({ onAttendanceSubmit }) {
+  const {
+    data: { event, sections, theme, music },
+  } = useInvitation();
   const [opened, setOpened] = useState(false);
   const { hasCover, opening, visible } = getPresentation(sections, opened);
-  useEffect(() => { document.title = event.title; }, [event.title]);
+  useEffect(() => {
+    document.title = event.title;
+  }, [event.title]);
 
   return (
-    <main className={styles.root} style={getThemeStyle(theme)} data-opening={opening || undefined}>
-      <div className={styles.paper}>
-        {!hasCover && <h1 className={styles.visuallyHidden}>{event.title}</h1>}
-        {visible.map(({ type, data }) => {
-          if (type === 'cover') {
-            return <Cover key={type} id={type} data={data} event={event} music={music} opened={opened} onOpen={() => setOpened(true)} />;
-          }
-          const Widget = widgets[type];
-          return <Widget key={type} id={type} data={data} event={event} />;
-        })}
-      </div>
+    <main style={getThemeStyle(theme)} className={opening ? undefined : css('container')}>
+      {!hasCover && <h1 className={css('visually-hidden')}>{event.title}</h1>}
+      {visible.map(({ type, data }, i) => {
+        if (type === 'cover')
+          return (
+            <Cover
+              key={type}
+              id={type}
+              data={data}
+              event={event}
+              music={music}
+              opened={opened}
+              onOpen={() => setOpened(true)}
+            />
+          );
+        const next = visible[i + 1];
+        if (type === 'introduction' && next?.type === 'calendar')
+          return (
+            <EventIntroduction key={type} id={type} data={data}>
+              <EventCalendar id="calendar" data={next.data} event={event} />
+            </EventIntroduction>
+          );
+        if (type === 'calendar' && visible[i - 1]?.type === 'introduction') return null;
+        if (type === 'attendance')
+          return <Attendance key={type} id={type} data={data} onSubmit={onAttendanceSubmit} />;
+        const Widget = widgets[type];
+        return <Widget key={type} id={type} data={data} event={event} />;
+      })}
     </main>
   );
 }

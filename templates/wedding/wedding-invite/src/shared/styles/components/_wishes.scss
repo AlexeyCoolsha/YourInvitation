@@ -1,0 +1,67 @@
+@use '../abstracts' as abs;
+
+.wishes {
+  width: 100%;
+
+  &__split {
+    display: grid;
+    gap: 32px;
+    width: 100%;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    grid-auto-rows: 1fr;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+
+  &__card {
+    position: relative;
+    border-radius: 18px;
+    box-shadow: 0 8px 10px rgba(0, 0, 0, 0.22);
+    background: abs.$color-accent;
+    color: #ffffff;
+    min-height: 320px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: 72px 42px 34px 24px;
+    text-align: left;
+
+    &-decoration {
+      max-width: 50%;
+      bottom: 0;
+      right: 0;
+    }
+  }
+
+  &__card .block {
+    position: relative;
+    z-index: 2;
+    &__title {
+      font-size: 42px;
+    }
+    &__text {
+      font-size: 18px;
+      font-weight: 500;
+      line-height: 1.6;
+    }
+  }
+
+  &__card-icon {
+    position: absolute;
+    bottom: 24px;
+    right: 24px;
+    opacity: 0.6;
+    max-width: 80px;
+    max-height: 80px;
+  }
+}
+
+@media screen and (max-width: 800px) {
+  .wishes {
+    &__split {
+      grid-template-columns: 1fr;
+      gap: 24px;
+      max-width: 380px;
+    }
+  }
+}

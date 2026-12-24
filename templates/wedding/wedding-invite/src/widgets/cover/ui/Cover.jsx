@@ -1,54 +1,165 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { css } from '@invite/shared/styles/classes.js';
+import { useEffect, useRef, useState } from 'react';
+import { preload } from 'react-dom';
 import { formatEventDate } from '@invite/entities/event';
-import Heading from '@invite/shared/ui/Heading';
 import { getImage, getTrack } from '@invite/shared/config/media.js';
+import { Decoration } from '@invite/shared/ui/Block';
+import { Button, IconButton } from '@invite/shared/ui/Button';
 import decoration from '@invite/shared/assets/images/CollageDecoration.svg';
-import styles from './Cover.module.css';
+
+function CollageStripe() {
+  const path = useRef(null);
+  useEffect(() => {
+    const line = path.current;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      line.style.strokeDashoffset = '0';
+      return;
+    }
+    let frame;
+    function run() {
+      frame = requestAnimationFrame(() => {
+        line.style.strokeDashoffset = '0';
+      });
+    }
+    const observer =
+      window.IntersectionObserver &&
+      new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
+            run();
+            observer.disconnect();
+          }
+        },
+        { threshold: 0.35 },
+      );
+    if (observer) observer.observe(line.closest('section'));
+    else run();
+    return () => {
+      observer?.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+  return (
+    <div className={css('collage-stripe')} aria-hidden="true">
+      <svg className={css('collage-stripe__svg')} viewBox="0 0 549 917" fill="none">
+        <path
+          ref={path}
+          style={{ '--collage-stripe-duration': '9500ms' }}
+          d="M283.923 0.29048C251.09 46.2905 160.023 137.89 58.4233 136.29C-68.5767 134.29 13.9233 -107.21 299.423 223.29M481.423 519.79C559.423 690.957 635.023 1008.79 299.423 890.79"
+          stroke="var(--invite-accent, #790F2E)"
+          pathLength="1"
+        />
+      </svg>
+    </div>
+  );
+}
+
+function MusicButton({ music, playing, onToggle }) {
+  const [hidden, setHidden] = useState(false);
+  return (
+    <IconButton
+      className={css('audio-button', playing ? 'audio-button--pause' : 'audio-button--play')}
+      aria-label={playing ? music.pauseLabel || 'Выключить музыку' : music.playLabel || 'Включить музыку'}
+      aria-pressed={playing}
+      onClick={() => {
+        setHidden(true);
+        onToggle();
+      }}
+    >
+      <span className={css('audio-button__icon')} />
+      <span className={css('audio-button__tooltip', hidden && 'hidden')} data-tooltip="" aria-hidden="true">
+        <span className={css('audio-button__tooltip-text')}>выключить музыку</span>
+        <span className={css('audio-button__tooltip-pointer')} />
+      </span>
+    </IconButton>
+  );
+}
+
+function Opening({ event, data, onOpen }) {
+  preload(getImage(data.image), { as: 'image' });
+  const parts = ['day', 'month', 'year'].map((part) =>
+    formatEventDate(event.startsAt, event.timeZone, event.locale, { [part]: '2-digit' }),
+  );
+  useEffect(() => {
+    const name = css('no-scroll');
+    document.body.classList.add(name);
+    return () => document.body.classList.remove(name);
+  }, []);
+  return (
+    <div
+      className={css('intro-overlay')}
+      style={{ '--intro-image': 'url(' + getImage(data.introImage ?? data.image) + ')' }}
+    >
+      <div className={css('intro-overlay__content')}>
+        <h1 className={css('intro-overlay__title')}>
+          {parts.map((part, i) => (
+            <span key={i}>{part}</span>
+          ))}
+        </h1>
+        <div className={css('intro-overlay__bottom')}>
+          <Button className={css('intro-overlay__button button')} onClick={onOpen}>
+            {data.openLabel || 'Открыть пригласительное'}
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function Cover({ id, data, event, music, opened, onOpen }) {
-  const image = getImage(data.image);
-  const introImage = getImage(data.introImage) ?? image;
-  const audioSrc = getTrack(music?.track);
-  const [playing, setPlaying] = useState(false);
-  const [audioError, setAudioError] = useState(false);
   const audio = useRef(null);
-  const photo = useRef(null);
-  const focusFrame = useRef(null);
-  const errorId = useId();
+  const [playing, setPlaying] = useState(false);
+  const track = getTrack(music?.track);
   useEffect(() => {
     const player = audio.current;
-    return () => { player?.pause(); cancelAnimationFrame(focusFrame.current); };
-  }, []);
-  const parts = ['day', 'month', 'year'].map(part => formatEventDate(event.startsAt, event.timeZone, event.locale, { [part]: '2-digit' }));
-  async function toggleAudio() {
-    if (!audio.current) return;
-    if (!audio.current.paused) { audio.current.pause(); return; }
-    try { await audio.current.play(); setAudioError(false); }
-    catch { setPlaying(false); setAudioError(true); }
+    return () => player?.pause();
+  }, [track]);
+  function toggle() {
+    const player = audio.current;
+    if (!player) return;
+    if (player.paused) player.play().catch(() => setPlaying(false));
+    else player.pause();
   }
-  function open() {
-    onOpen();
-    if (audioSrc) void toggleAudio();
-    focusFrame.current = requestAnimationFrame(() => photo.current?.focus({ preventScroll: true }));
-  }
-  const audioLabel = playing ? music?.pauseLabel || 'Выключить музыку' : music?.playLabel || 'Включить музыку';
   return (
-    <section id={id} className={styles.root} aria-label={event.title}>
-      {!opened ? <div className={styles.opening}>
-        <img src={introImage} className={styles.backdrop} alt="" width="800" height="1200" fetchPriority="high" />
-        <Heading as="h1" className={styles.date} aria-label={formatEventDate(event.startsAt, event.timeZone, event.locale, { dateStyle: 'long' })}>{parts.map((value, index) => <span key={index}>{value}</span>)}</Heading>
-        <button type="button" className={styles.openButton} onClick={open}>{data.openLabel || 'Открыть пригласительное'}</button>
-      </div> : <div className={styles.collage}>
-        <img className={styles.decoration} src={decoration} alt="" aria-hidden="true" />
-        <div className={styles.frame}>
-          <div className={styles.stripe} aria-hidden="true"><svg className={styles.stripeSvg} viewBox="0 0 549 917" fill="none"><path d="M283.923 0.29048C251.09 46.2905 160.023 137.89 58.4233 136.29C-68.5767 134.29 13.9233 -107.21 299.423 223.29M481.423 519.79C559.423 690.957 635.023 1008.79 299.423 890.79" stroke="currentColor" pathLength="1" /></svg></div>
-          <img ref={photo} tabIndex={-1} className={styles.photo} src={image} alt={data.imageAlt || event.title} width="600" height="900" decoding="async" />
-          <Heading as="h1" className={styles.names}><span>{event.participants[0]}</span><span>{event.participants[1]}</span></Heading>
-          {audioSrc && <button type="button" className={styles.audioButton} onClick={toggleAudio} aria-label={audioLabel} title={audioLabel} aria-pressed={playing} aria-describedby={audioError ? errorId : undefined}><span className={playing ? styles.pause : styles.play} aria-hidden="true" /></button>}
-        </div>
-        {audioSrc && audioError && <span className={styles.audioError} id={errorId} role="status">Музыка недоступна. Попробуйте ещё раз.</span>}
-      </div>}
-      {audioSrc && <audio ref={audio} src={audioSrc} preload="none" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)} onError={() => { setPlaying(false); setAudioError(true); }} />}
-    </section>
+    <>
+      {!opened ? (
+        <Opening
+          event={event}
+          data={data}
+          onOpen={() => {
+            onOpen();
+            toggle();
+          }}
+        />
+      ) : (
+        <section id={id} className={css('section collage collage--single')} aria-label={event.title}>
+          <Decoration className={css('collage-decoration')} src={decoration} />
+          <div className={css('collage__content')}>
+            <CollageStripe />
+            <div
+              className={css('collage__single')}
+              style={{ backgroundImage: 'url(' + getImage(data.image) + ')' }}
+              aria-label={data.imageAlt || event.title}
+            >
+              <div className={css('collage__names')}>
+                <span className={css('collage__name collage__name--top')}>{event.participants[0]}</span>
+                <span className={css('collage__name collage__name--bottom')}>{event.participants[1]}</span>
+              </div>
+              {track && <MusicButton music={music} playing={playing} onToggle={toggle} />}
+            </div>
+          </div>
+        </section>
+      )}
+      {track && (
+        <audio
+          ref={audio}
+          src={track}
+          preload="auto"
+          onPlay={() => setPlaying(true)}
+          onPause={() => setPlaying(false)}
+          onEnded={() => setPlaying(false)}
+        />
+      )}
+    </>
   );
 }

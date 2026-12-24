@@ -1,0 +1,85 @@
+@use '../abstracts' as abs;
+
+.calendar-extended {
+  display: grid;
+  justify-items: center;
+  gap: clamp(12px, 2vw, 20px);
+  width: min(100%, 460px);
+  margin: 0 auto;
+  color: abs.$text-color;
+  margin-top: clamp(16px, 3vw, 32px);
+}
+
+.calendar-extended__month {
+  font-family: abs.$script-font-stack;
+  font-size: clamp(28px, 6vw, 48px);
+  line-height: 1;
+}
+
+.calendar-extended__grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  column-gap: clamp(16px, 3vw, 28px);
+  row-gap: clamp(10px, 2vw, 18px);
+  width: 100%;
+  justify-items: center;
+}
+
+.calendar-extended__grid--weekdays {
+  font-family: abs.$script-font-stack;
+  font-size: clamp(22px, 4.2vw, 40px);
+  line-height: 1;
+  text-transform: lowercase;
+}
+
+.calendar-extended__grid--dates {
+  font-family: abs.$text-font-stack;
+  font-weight: 300;
+  font-size: clamp(20px, 3.4vw, 32px);
+  line-height: 1;
+}
+
+.calendar-extended__day {
+  position: relative;
+  min-height: clamp(26px, 4vw, 34px);
+  display: grid;
+  place-items: center;
+  width: 100%;
+}
+
+.calendar-extended__day--marked {
+  color: abs.$text-color;
+}
+
+.calendar-extended__day--ring {
+  --marker-shift-y: -6%;
+  --marker-shift-x: 0%;
+}
+
+.calendar-extended__marker {
+  position: absolute;
+  width: clamp(34px, 6.4vw, 56px);
+  aspect-ratio: 43 / 53;
+  height: auto;
+  top: 50%;
+  left: 50%;
+  transform: translate(
+    calc(-50% + var(--marker-shift-x, 0%)),
+    calc(-50% + var(--marker-shift-y, 0%))
+  );
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+}
+
+.calendar-extended__marker-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+@media screen and (max-width: 480px) {
+  .calendar-extended {
+    width: min(100%, 360px);
+  }
+}

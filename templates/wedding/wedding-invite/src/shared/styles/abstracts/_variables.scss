@@ -1,0 +1,15 @@
+$text-font-stack: 'Futura PT Cond', 'Helvetica Neue Light', 'Helvetica Neue', 'Helvetica', 'Arial', sans-serif !default;
+
+$secondary-font-stack: 'Forum', serif !default;
+
+$script-font-stack: 'Martina-scriptC', 'Great Vibes', cursive !default;
+
+$text-color: var(--invite-text, #000000) !default;
+$color-accent: var(--invite-accent, #790f2e) !default;
+$color-accent-lighter: #a83c5c !default;
+$container-background-color: var(--invite-paper, #fffcf9) !default;
+$body-background-color: $color-accent !default;
+$color-light-gray: #ece9e6 !default;
+
+$color-white: #ffffff;
+$btn-size: 64px;

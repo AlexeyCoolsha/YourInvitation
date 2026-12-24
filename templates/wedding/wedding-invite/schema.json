@@ -100,7 +100,7 @@
     },
     "calendarSection": {
       "title": "Календарь", "type": "object", "required": ["type", "data"],
-      "properties": { "type": { "const": "calendar" }, "data": { "type": "object", "additionalProperties": false } }
+      "properties": { "type": { "const": "calendar" }, "data": { "type": "object", "properties": { "markedDay": { "type": "integer", "minimum": 1, "maximum": 31 } }, "additionalProperties": false } }
     },
     "locationSection": {
       "title": "Локация", "type": "object", "required": ["type", "data"],
@@ -160,7 +160,7 @@
           "items": {
             "type": "object", "additionalProperties": false, "required": ["time", "title", "text"],
             "properties": {
-              "time": { "title": "Время или интервал", "type": "string", "pattern": "^(?:[01][0-9]|2[0-3]):[0-5][0-9](?:[–-](?:[01][0-9]|2[0-3]):[0-5][0-9])?$", "x-ui-widget": "text" },
+              "time": { "title": "Время или интервал", "type": "string", "pattern": "^(?:[01][0-9]|2[0-3]):[0-5][0-9](?:[–-](?:[01]?[0-9]|2[0-3]):[0-5][0-9])?$", "x-ui-widget": "text" },
               "title": { "$ref": "#/$defs/label" }, "text": { "$ref": "#/$defs/text" }
             }
           }
