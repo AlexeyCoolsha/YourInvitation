@@ -57,5 +57,12 @@
 :global([data-theme='dark']) .root { background: var(--bg); }
 
 @media (max-width: 830px) {
-  :global([data-theme='dark']) .backdrop { object-position: 17% center; }
+  :global([data-theme='dark']) .root::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: linear-gradient(90deg, rgb(26 13 6 / 58%) 35%, transparent 90%);
+  }
 }

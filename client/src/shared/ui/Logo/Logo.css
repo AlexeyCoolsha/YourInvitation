@@ -1,17 +1,18 @@
 .logo {
   display: flex;
   align-items: center;
-  width: fit-content;
-  gap: 15px;
+  flex: none;
+  gap: clamp(10px, 1.5vw, 15px);
   & .logo__image {
     max-width: 37px;
   }
   & .logo__image--text {
-    max-width: 80px;
+    width: 140px;
+    height: auto;
   }
 }
 
-@media screen and (max-width: 720px) {
+@media screen and (max-width: 980px) {
   .logo {
     flex-direction: column;
     align-items: center;
@@ -20,7 +21,3 @@
 }
 
 .logo img { filter: var(--art-ink, none); }
-
-[data-theme='dark'] .logo .logo__image--text {
-  filter: var(--art-ink) drop-shadow(0 0 0 var(--accent));
-}

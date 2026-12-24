@@ -34,13 +34,6 @@
   clip-path: inset(17.23% 22.85% 24.72% 64.86% round 1.5% / 3.45%);
 }
 
-:global([data-theme='dark']) .background::after {
-  content: '';
-  position: absolute;
-  inset: 74% 21% 23% 63%;
-  background: radial-gradient(ellipse, #140903 15%, transparent 72%);
-}
-
 @media (min-width: 831px) and (max-width: 1199px) {
   .scene { --focus: 68%; }
 
@@ -66,7 +59,4 @@
     mask-image: linear-gradient(transparent 10%, rgb(0 0 0 / 35%) 45%, black 75%);
   }
 
-  :global([data-theme='dark']) .background::after {
-    inset: 89% 2% 8% 53%;
-  }
 }

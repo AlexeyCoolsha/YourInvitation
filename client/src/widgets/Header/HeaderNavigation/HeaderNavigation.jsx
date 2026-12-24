@@ -9,7 +9,7 @@ function HeaderNavigation({ mobile = false }) {
       {headerLinks.map((link) => (
         <HeaderNavigationLink key={link.to} {...link} />
       ))}
-      {mobile && <ThemeToggle />}
+      <ThemeToggle mobile={mobile} />
     </nav>
   );
 }
