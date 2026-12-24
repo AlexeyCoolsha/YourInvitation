@@ -1,8 +1,8 @@
 .logo {
   display: flex;
   align-items: center;
-  gap: 12px;
-  color: var(--text-tab);
+  gap: 14px;
+  color: var(--text-h);
   text-decoration: none;
 }
 
@@ -11,23 +11,28 @@
 }
 
 .logo__text {
-  font: 280 15px/1.2 var(--sans);
-  letter-spacing: 0.14em;
+  font: 450 15px/1.2 var(--heading);
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
 @media (min-width: 831px) and (max-width: 1100px) {
+  .logo {
+    gap: 10px;
+  }
+
   .logo__text {
-    max-width: 9em;
-    font-size: 13px;
-    letter-spacing: 0.07em;
+    width: min-content;
+    text-align: center;
+    font-size: 14px;
+    letter-spacing: 0.06em;
   }
 }
 
 @media (max-width: 830px) {
   .logo {
     flex-direction: column;
-    gap: 8px;
+    gap: 6px;
     text-align: center;
   }
 }
