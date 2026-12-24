@@ -1,8 +1,8 @@
 import { useLocation } from 'react-router';
 import { normalizePathname } from '@s/config/siteRoutes';
 import { legalRoutes } from '@s/config/legalRoutes';
-import { currentLegalVersion, getLegalDocument } from '@/entities/legal-document/model/documents';
-import LegalDocument from '@/widgets/LegalDocument/LegalDocument';
+import { currentLegalVersion, getLegalDocument } from '@/entities/legal-document';
+import LegalDocument from './LegalDocument/LegalDocument';
 
 function LegalPage() {
   const { pathname, search } = useLocation();

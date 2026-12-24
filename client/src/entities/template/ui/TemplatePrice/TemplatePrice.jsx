@@ -1,4 +1,4 @@
-import Paragraph from '@su/Paragraph/Paragraph';
+import Paragraph from '@su/Paragraph';
 import styles from './TemplatePrice.module.css';
 
 const formatRoubles = new Intl.NumberFormat('ru-RU', {

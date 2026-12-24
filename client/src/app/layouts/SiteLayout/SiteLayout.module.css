@@ -15,7 +15,29 @@
     scroll-behavior: auto;
   }
 
+  .scrollport[data-pulling],
   .scrollport[data-route-scroll-reset] {
     overflow-y: hidden;
+  }
+}
+
+@media (max-width: 830px) {
+  .root {
+    overflow: clip;
+  }
+
+  .scrollport[data-pulling] ~ nav,
+  html[data-page-transition] .root > nav {
+    z-index: 2;
+  }
+
+  .scrollport {
+    grid-area: 1 / 1;
+  }
+}
+
+@media (max-width: 830px) and (prefers-reduced-motion: no-preference) {
+  .scrollport[data-pulling] {
+    translate: 0 var(--pull-offset);
   }
 }

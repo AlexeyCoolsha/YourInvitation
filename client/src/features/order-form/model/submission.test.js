@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { initialValues } from './validation.js';
 import { createConsentGrant, buildOrderRequest, isOrderReceipt } from './submission.js';
-import { currentLegalVersion, getLegalDocument, legalDocumentHref, legalDocumentsReady, missingPublicationParameters } from '../../../entities/legal-document/model/documents.js';
+import { currentLegalVersion, getLegalDocument, legalDocumentHref, legalDocumentsReady, missingPublicationParameters } from '../../../entities/legal-document/index.js';
 import { legalRoutes } from '../../../shared/config/legalRoutes.js';
 
 const values = { ...initialValues, name: 'Анна', phone: '+7 (999) 123-45-67', contact: '@anna_neil', eventType: 'Свадьба', consent: true };

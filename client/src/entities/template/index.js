@@ -8,3 +8,4 @@ export function getTemplateBySlug(slug) {
   return typeof slug === 'string' ? templates.find((template) => template.slug === slug) : undefined;
 }
 export { useTemplateCatalog } from './model/useTemplateCatalog';
+export { default as TemplateGrid } from './ui/TemplateGrid/TemplateGrid';

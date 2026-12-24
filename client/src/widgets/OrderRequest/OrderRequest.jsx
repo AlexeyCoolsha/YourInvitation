@@ -1,10 +1,10 @@
 import { useDarkTheme } from '@s/lib/useDarkTheme';
 import espresso from '@sas/images/order-espresso.webp';
 import mobileEspresso from '@sas/images/order-mobile-espresso.webp';
-import Heading from '@su/Heading/Heading';
-import Paragraph from '@su/Paragraph/Paragraph';
-import MotionReveal from '@su/MotionReveal/MotionReveal';
-import OrderForm from '@/features/order-form/ui/OrderForm';
+import Heading from '@su/Heading';
+import Paragraph from '@su/Paragraph';
+import MotionReveal from '@su/MotionReveal';
+import OrderForm from '@/features/order-form';
 import desktopIllustration from '@s/assets/images/order-request-illustration.png.png';
 import mobileIllustration from '@s/assets/images/order-request-illustration-mobile.png';
 import styles from './OrderRequest.module.css';

@@ -1,5 +1,5 @@
-import TemplatesIntro from '@/widgets/TemplatesIntro/TemplatesIntro';
-import TemplateCatalog from '@/widgets/TemplateCatalog/TemplateCatalog';
+import TemplatesIntro from './TemplatesIntro/TemplatesIntro';
+import TemplateCatalog from '@/widgets/TemplateCatalog';
 
 function TemplatesPage() {
   return (

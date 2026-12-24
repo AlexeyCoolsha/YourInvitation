@@ -1,5 +1,5 @@
-import Heading from '@su/Heading/Heading';
-import MotionInteraction from '@su/MotionInteraction/MotionInteraction';
+import Heading from '@su/Heading';
+import MotionInteraction from '@su/MotionInteraction';
 import TemplatePreview from '../TemplatePreview/TemplatePreview';
 import TemplatePrice from '../TemplatePrice/TemplatePrice';
 import styles from './TemplateCard.module.css';

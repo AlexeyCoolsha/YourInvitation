@@ -1,6 +1,6 @@
-import AboutIntro from '@/widgets/AboutIntro/AboutIntro';
-import ProjectStory from '@/widgets/ProjectStory/ProjectStory';
-import ProjectValues from '@/widgets/ProjectValues/ProjectValues';
+import AboutIntro from './AboutIntro/AboutIntro';
+import ProjectStory from './ProjectStory/ProjectStory';
+import ProjectValues from './ProjectValues/ProjectValues';
 
 function AboutPage() {
   return (

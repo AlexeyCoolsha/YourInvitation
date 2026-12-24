@@ -1,0 +1,34 @@
+.toggle {
+  display: grid;
+  place-items: center;
+  align-self: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  color: var(--text-tab);
+  background: transparent;
+}
+
+.toggle:hover {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.mobile {
+  padding: 0;
+  border: none;
+  background-color: transparent;
+  font-family: inherit;
+  letter-spacing: inherit;
+}
+
+.toggle,
+.mobile {
+  cursor: pointer;
+}
+
+.toggle:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}

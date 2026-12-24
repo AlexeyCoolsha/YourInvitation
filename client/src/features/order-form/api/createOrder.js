@@ -1,4 +1,4 @@
-import { legalDocumentsReady } from '@/entities/legal-document/model/documents';
+import { legalDocumentsReady } from '@/entities/legal-document';
 import { buildOrderRequest, isOrderReceipt } from '../model/submission';
 
 // Only explicitly configured, same-origin paths are permitted. No PII in URLs.

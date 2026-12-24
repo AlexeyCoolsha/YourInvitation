@@ -1,5 +1,5 @@
 import { legalRoutes } from '../../../shared/config/legalRoutes.js';
-import { currentLegalVersion } from '../../../entities/legal-document/model/documents.js';
+import { currentLegalVersion } from '../../../entities/legal-document/index.js';
 import { toPayload, validateForm } from './validation.js';
 
 const uuid = /^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/i;
