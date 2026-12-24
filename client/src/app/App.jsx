@@ -3,16 +3,16 @@ import { getTemplateBySlug } from '@/entities/template';
 import TemplatePreviewPage from '@/pages/template-preview';
 import { siteRoutes } from '@s/config/siteRoutes';
 
-import PageTitle from '../shared/lib/page-title/PageTitle';
+import PageTitle from './router/PageTitle';
 import SiteLayout from './layouts/SiteLayout/SiteLayout';
 import RouteViewport from './router/RouteViewport/RouteViewport';
 
-import HomePage from '../pages/home/ui/HomePage';
-import TemplatesPage from '../pages/templates/ui/TemplatesPage';
-import AboutPage from '../pages/about/ui/AboutPage';
-import ContactsPage from '../pages/contacts/ui/ContactsPage';
+import HomePage from '@/pages/home';
+import TemplatesPage from '@/pages/templates';
+import AboutPage from '@/pages/about';
+import ContactsPage from '@/pages/contacts';
 
-import LegalPage from '../pages/legal/ui/LegalPage';
+import LegalPage from '@/pages/legal';
 
 const pages = { home: HomePage, templates: TemplatesPage, about: AboutPage, contacts: ContactsPage, personalDataConsent: LegalPage, privacyPolicy: LegalPage };
 
@@ -37,7 +37,7 @@ function App() {
         <TemplatePreviewPage key={location.key} template={template} />
       } />
       <Route path="*" element={
-        <SiteLayout>
+        <SiteLayout renderPage={renderPage}>
           <PageTitle />
           <RouteViewport renderPage={renderPage} />
         </SiteLayout>

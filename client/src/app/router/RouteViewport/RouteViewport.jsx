@@ -51,6 +51,7 @@ function RouteViewport({ renderPage }) {
     const transition = rect ? {
       id: pending.id,
       from: active,
+      swipeOffset: portRect && pending.action === 'PUSH' ? pending.location.state?.swipeOffset : undefined,
       direction,
       snapshot: { x: rect.x - (portRect?.x ?? 0), y: rect.y - (portRect?.y ?? 0), width: rect.width },
     } : null;
@@ -69,7 +70,7 @@ function RouteViewport({ renderPage }) {
     document.documentElement.toggleAttribute(transitionMarker, Boolean(transition));
     if (appliedScene.current !== active) {
       appliedScene.current = active;
-      activate(active.location.key, active.action, active.preserveScroll);
+      activate(active.location.key, active.action, active.preserveScroll, active.location.state?.enterFromEnd);
     }
 
     if (transition) {
@@ -131,7 +132,12 @@ function RouteViewport({ renderPage }) {
     />);
   }
 
-  return <div ref={root} className={styles.root}>{scenes}</div>;
+  return <div
+    ref={root}
+    className={styles.root}
+    style={transition?.swipeOffset ? { '--swipe-offset': transition.swipeOffset + 'px' } : undefined}
+    data-vertical={transition?.swipeOffset ? transition.direction : undefined}
+  >{scenes}</div>;
 }
 
 export default RouteViewport;

@@ -1,8 +1,8 @@
 import { useId, useState } from 'react';
-import { useTemplateCatalog } from '@/entities/template';
-import TemplateCategories from './TemplateCategories/TemplateCategories';
-import TemplateEmptyState from './TemplateEmptyState/TemplateEmptyState';
-import TemplateGrid from './TemplateGrid/TemplateGrid';
+import { TemplateGrid, useTemplateCatalog } from '@/entities/template';
+import TemplateCategories from '@/features/filter-templates';
+import EmptyState from '@su/EmptyState';
+import Button from '@su/Button';
 import styles from './TemplateCatalog.module.css';
 
 function TemplateCatalog() {
@@ -13,11 +13,12 @@ function TemplateCatalog() {
   if (catalog.error) return (
     <div className={styles.root}>
       <p role="alert">Не удалось загрузить шаблоны.</p>
-      <button type="button" onClick={retry}>Попробовать снова</button>
+      <Button variant="unstyled" onClick={retry}>Попробовать снова</Button>
     </div>
   );
   const { categories: templateCategories, templates } = catalog;
-  if (!templateCategories.length) return <div className={styles.root}><TemplateEmptyState /></div>;
+  const empty = <EmptyState title="Шаблоны скоро появятся">Мы готовим оформление для этой категории.</EmptyState>;
+  if (!templateCategories.length) return <div className={styles.root}>{empty}</div>;
   const categoryId = selectedId ?? templateCategories[0].id;
   const visibleTemplates = templates.filter((template) => template.categoryId === categoryId);
   const selectedCategory = templateCategories.find((category) => category.id === categoryId);
@@ -31,7 +32,7 @@ function TemplateCatalog() {
         </span>
         {visibleTemplates.length > 0
           ? <TemplateGrid templates={visibleTemplates} />
-          : <TemplateEmptyState />}
+          : empty}
       </div>
     </section>
   );

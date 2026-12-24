@@ -1,9 +1,10 @@
 import { useSyncExternalStore } from 'react';
 import { useLocation } from 'react-router';
-import Container from '@su/Container/Container';
+import Container from '@su/Container';
 import { mobileLayoutQuery, siteScrollportId } from '@s/lib/site-scroll/scrollport';
-import Header from '@/widgets/Header/Header';
-import HeaderNavigation from '@/widgets/Header/HeaderNavigation/HeaderNavigation';
+import Header from '@/widgets/Header';
+import SiteNavigation from '@/widgets/SiteNavigation';
+import { SwipeActions, useSectionSwipe } from '@/features/section-swipe';
 import styles from './SiteLayout.module.css';
 
 function subscribeToLayout(listener) {
@@ -15,17 +16,25 @@ function subscribeToLayout(listener) {
 const isMobile = () => window.matchMedia(mobileLayoutQuery).matches;
 const isServerMobile = () => false;
 
-function SiteLayout({ children }) {
+function SiteLayout({ children, renderPage }) {
   const mobile = useSyncExternalStore(subscribeToLayout, isMobile, isServerMobile);
   const { pathname } = useLocation();
+  const { pull, ripple, handlers } = useSectionSwipe(pathname);
   const hideMobileHeader = ['/templates', '/about', '/contacts'].includes(pathname.replace(/\/+$/, ''));
   return (
     <Container className={styles.root}>
-      <div id={siteScrollportId} className={styles.scrollport}>
-        <Header showNavigation={!mobile} hideOnMobile={hideMobileHeader} />
+      <div
+        id={siteScrollportId}
+        className={styles.scrollport}
+        style={mobile && pull ? { '--pull-offset': pull.offset + 'px' } : undefined}
+        data-pulling={mobile && pull ? '' : undefined}
+        {...(mobile && handlers)}
+      >
+        <Header navigation={!mobile && <SiteNavigation />} hideOnMobile={hideMobileHeader} />
         {children}
       </div>
-      {mobile && <HeaderNavigation mobile />}
+      {mobile && <SwipeActions pull={pull} ripple={ripple} renderPage={renderPage} />}
+      {mobile && <SiteNavigation mobile />}
     </Container>
   );
 }

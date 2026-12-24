@@ -1,5 +1,5 @@
-import HeroSection from '@/widgets/HeroSection/HeroSection';
-import HowItWorks from '@/widgets/HowItWorks/HowItWorks';
+import HeroSection from './HeroSection/HeroSection';
+import HowItWorks from './HowItWorks/HowItWorks';
 
 function HomePage() {
   return (

@@ -1,4 +1,4 @@
-import PhoneMockup from '@su/PhoneMockup/PhoneMockup';
+import PhoneMockup from '@su/PhoneMockup';
 import styles from './TemplatePreview.module.css';
 
 function TemplatePreview({ preview, priority = false }) {

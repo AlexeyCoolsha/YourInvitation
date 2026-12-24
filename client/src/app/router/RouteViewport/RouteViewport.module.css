@@ -70,3 +70,41 @@
   from { opacity: 1; translate: 0 0; }
   to { opacity: 0; translate: calc(-1 * var(--route-shift)) 0; }
 }
+
+@media (max-width: 830px) and (prefers-reduced-motion: no-preference) {
+  /* Move both page edges together from the exact position at release. */
+  .root[data-vertical] {
+    --travel: var(--route-layer-height);
+  }
+
+  .root[data-vertical='-1'] {
+    --travel: calc(-1 * var(--route-layer-height));
+  }
+
+  .root[data-vertical] .active {
+    overflow: clip;
+  }
+
+  .root[data-vertical] .surface[data-route-motion='enter'] {
+    animation: enterVertical 500ms var(--motion-ease-out) both;
+  }
+
+  .root[data-vertical] .outgoing {
+    background: var(--bg);
+    animation: exitVertical 500ms var(--motion-ease-out) both;
+  }
+
+  .root[data-vertical] .surface[data-route-motion='exit'] {
+    animation: none;
+  }
+}
+
+@keyframes enterVertical {
+  from { translate: 0 calc(var(--travel) + var(--swipe-offset)); }
+  to { translate: 0 0; }
+}
+
+@keyframes exitVertical {
+  from { translate: 0 var(--swipe-offset); }
+  to { translate: 0 calc(-1 * var(--travel)); }
+}

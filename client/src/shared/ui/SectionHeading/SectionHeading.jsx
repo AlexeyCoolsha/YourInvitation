@@ -1,5 +1,5 @@
-import Heading from '../Heading/Heading';
-import Paragraph from '../Paragraph/Paragraph';
+import Heading from '../Heading';
+import Paragraph from '../Paragraph';
 import styles from './SectionHeading.module.css';
 
 function SectionHeading({ id, eyebrow, children, className }) {

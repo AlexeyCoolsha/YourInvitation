@@ -42,7 +42,7 @@ export function useRouteScroll(initialKey) {
     };
   }, [remember]);
 
-  const activate = useCallback((key, action, preserveScroll) => {
+  const activate = useCallback((key, action, preserveScroll, enterFromEnd) => {
     cancelReset.current?.();
     if (preserveScroll) remember();
     currentKey.current = key;
@@ -54,6 +54,7 @@ export function useRouteScroll(initialKey) {
       const position = saved ?? { left: 0, top: 0 };
       const port = getSiteScrollport();
       if (port) {
+        if (enterFromEnd && action !== 'POP') position.top = Math.max(0, port.scrollHeight - port.clientHeight);
         // End momentum on the old content before restoring the new route.
         port.setAttribute('data-route-scroll-reset', '');
         port.scrollTo({ ...position, behavior: 'auto' });

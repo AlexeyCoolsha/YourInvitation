@@ -8,6 +8,8 @@ export const siteRoutes = [
   ...Object.values(legalRoutes),
 ];
 
+export const navigationRoutes = siteRoutes.filter(({ navigation }) => navigation !== false);
+
 export function normalizePathname(pathname) {
   return pathname.replace(/\/+$/, '').toLowerCase() || '/';
 }

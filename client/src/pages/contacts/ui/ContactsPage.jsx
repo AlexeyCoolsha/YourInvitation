@@ -1,6 +1,6 @@
-import ContactOverview from '@/widgets/ContactOverview/ContactOverview';
-import OrderGuide from '@/widgets/OrderGuide/OrderGuide';
-import OrderRequest from '@/widgets/OrderRequest/OrderRequest';
+import ContactOverview from './ContactOverview/ContactOverview';
+import OrderGuide from './OrderGuide/OrderGuide';
+import OrderRequest from '@/widgets/OrderRequest';
 
 function ContactsPage() {
   return (
