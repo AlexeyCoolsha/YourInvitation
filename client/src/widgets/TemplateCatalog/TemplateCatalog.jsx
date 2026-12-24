@@ -1,13 +1,24 @@
 import { useId, useState } from 'react';
-import { templateCategories, templates } from '@/entities/template';
+import { useTemplateCatalog } from '@/entities/template';
 import TemplateCategories from './TemplateCategories/TemplateCategories';
 import TemplateEmptyState from './TemplateEmptyState/TemplateEmptyState';
 import TemplateGrid from './TemplateGrid/TemplateGrid';
 import styles from './TemplateCatalog.module.css';
 
 function TemplateCatalog() {
-  const [categoryId, setCategoryId] = useState(templateCategories[0].id);
+  const [selectedId, setCategoryId] = useState();
+  const { catalog, retry } = useTemplateCatalog();
   const resultsId = useId();
+  if (!catalog) return <div className={styles.root} role="status">Загружаем шаблоны…</div>;
+  if (catalog.error) return (
+    <div className={styles.root}>
+      <p role="alert">Не удалось загрузить шаблоны.</p>
+      <button type="button" onClick={retry}>Попробовать снова</button>
+    </div>
+  );
+  const { categories: templateCategories, templates } = catalog;
+  if (!templateCategories.length) return <div className={styles.root}><TemplateEmptyState /></div>;
+  const categoryId = selectedId ?? templateCategories[0].id;
   const visibleTemplates = templates.filter((template) => template.categoryId === categoryId);
   const selectedCategory = templateCategories.find((category) => category.id === categoryId);
 

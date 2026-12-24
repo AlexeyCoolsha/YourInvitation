@@ -6,7 +6,7 @@ function TemplateEmptyState() {
   return (
     <div className={styles.root}>
       <Heading as="h2">Шаблоны скоро появятся</Heading>
-      <Paragraph>Мы готовим оформление для этой категории. Пока посмотрите раздел «Свадьба».</Paragraph>
+      <Paragraph>Мы готовим оформление для этой категории.</Paragraph>
     </div>
   );
 }

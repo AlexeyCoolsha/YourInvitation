@@ -7,8 +7,24 @@ import { apiHost, getApiPort } from '../scripts/api-config.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
+// Resolve the legacy static directory before the SPA fallback.
+function legacyInvitation(server) {
+  server.middlewares.use((req, res, next) => {
+    const route = '/templates/wedding-invite/'
+    if (req.url.split('?', 1)[0] === route) {
+      req.url = route + 'index.html' + req.url.slice(route.length)
+    }
+    next()
+  })
+}
+
 export default defineConfig(({ command }) => ({
-  plugins: [react()],
+  plugins: [react(), {
+    name: 'legacy-invitation',
+    configureServer: legacyInvitation,
+    configurePreviewServer: legacyInvitation,
+  }],
+  optimizeDeps: { entries: ['index.html'] },
   ...(command === 'serve' && {
     server: {
       host: apiHost,
