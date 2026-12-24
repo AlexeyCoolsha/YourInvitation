@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { test } from 'node:test'
+import { createPreviewServer } from './preview.js'
 import { createApiServer } from './http.js'
 import { openTemplateRegistry } from './template-registry.mjs'
 
@@ -157,4 +158,36 @@ test('public HTTP lists dynamic active categories/templates; never serves files 
   }
   assert.equal((await fetch(`${base}/api/templates/register`, { method: 'POST' })).status, 404)
   assert.equal((await fetch(`${base}/storage/artifacts/example/preview/index.html`)).status, 404)
+})
+
+test('versioned preview origin serves only active preview files and works after live registration', async (t) => {
+  const { registry, release } = fixture(t)
+  async function listen(server) {
+    server.listen(0, '127.0.0.1')
+    await once(server, 'listening')
+    t.after(() => new Promise(resolve => server.close(resolve)))
+    return `http://127.0.0.1:${server.address().port}`
+  }
+  const previewOrigin = await listen(createPreviewServer(registry))
+  const api = await listen(createApiServer({ registry, previewOrigin }))
+  registry.createCategory({ slug: 'source', name: 'Source' })
+  registry.registerPackage(release(), source)
+  registry.registerPackage(release({ id: 'disabled' }), { ...source, isActive: false })
+  const list = async () => (await (await fetch(api + '/api/templates')).json()).templates
+  const [item] = await list()
+  const url = previewOrigin + '/preview/example/1.0.0/'
+  assert.equal(item.previewUrl, url)
+  assert.equal(item.coverUrl, url + 'cover.svg')
+  assert.equal((await fetch(item.coverUrl)).headers.get('content-type'), 'image/svg+xml')
+  assert.match(await (await fetch(url)).text(), /main.js/)
+  assert.equal(await (await fetch(url + 'assets/main.js?v=1')).text(), '// preview')
+  assert.equal((await fetch(url, { method: 'HEAD' })).status, 200)
+  assert.equal((await fetch(url, { method: 'POST' })).status, 405)
+  for (const path of ['manifest.json', 'defaults.json', 'assets/', 'assets/%2e%2e%2fpublished/index.html',
+    '../../disabled/1.0.0/', '../2.0.0/', '../../../api/templates', '../../../published/example/1.0.0/']) {
+    assert.equal((await fetch(new URL(path, url))).status, 404, path)
+  }
+  registry.registerPackage(release({ version: '2.0.0+build' }), source)
+  assert.equal((await list())[0].previewUrl, previewOrigin + '/preview/example/2.0.0+build/')
+  assert.equal((await fetch(url)).status, 200)
 })

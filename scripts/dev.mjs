@@ -8,7 +8,7 @@ const client = new URL('../client/', import.meta.url)
 const fromClient = createRequire(new URL('package.json', client))
 const { createServer } = await import(pathToFileURL(fromClient.resolve('vite')).href)
 
-const api = await startApi()
+const api = await startApi(host)
 try {
   const vite = await createServer({
     root: fileURLToPath(client),
