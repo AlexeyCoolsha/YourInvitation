@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "node --watch src/index.js",
     "start": "node src/index.js",
-    "lint": "node --check src/index.js && node --check src/http.js && node --check src/auth.mjs && node --check src/private-api.mjs && node --check ../scripts/account.mjs && node --check src/preview.js && node --check src/template-registry.mjs && node --check src/template-package.mjs && node --check src/invitation-drafts.mjs && node --check ../scripts/api-config.mjs && node --check ../scripts/dev.mjs && node --check ../scripts/template-cli.mjs",
+    "lint": "node --check src/index.js && node --check src/http.js && node --check src/auth.mjs && node --check src/private-api.mjs && node --check src/invitation-access.mjs && node --check ../scripts/account.mjs && node --check src/preview.js && node --check src/template-registry.mjs && node --check src/template-package.mjs && node --check src/invitation-drafts.mjs && node --check ../scripts/api-config.mjs && node --check ../scripts/dev.mjs && node --check ../scripts/template-cli.mjs",
     "test": "node --test src/*.test.* ../scripts/template-cli.test.mjs"
   },
   "engines": { "node": ">=22.13.0" },

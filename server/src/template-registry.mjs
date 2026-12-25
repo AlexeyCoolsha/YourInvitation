@@ -6,6 +6,7 @@ import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { fileURLToPath } from 'node:url'
 import { parseEnv } from 'node:util'
+import { createInvitationAccess } from './invitation-access.mjs'
 import { createAuth } from './auth.mjs'
 import { createDraftRepository } from './invitation-drafts.mjs'
 import { inspectTemplatePackage } from './template-package.mjs'
@@ -157,10 +158,13 @@ export function openTemplateRegistry({ databasePath, artifactRoot, now } = {}) {
       ORDER BY c.sort_order, c.slug, t.id`).all(category ?? null, category ?? null).map(asActive)
   }
 
+  const write = work => transaction(db, work)
+  const auth = createAuth(db, write, now)
   return {
     close: () => db.close(),
-    auth: createAuth(db, (work) => transaction(db, work), now),
-    drafts: createDraftRepository(db, (work) => transaction(db, work)),
+    auth,
+    invitations: createInvitationAccess(db, auth, write),
+    drafts: createDraftRepository(db, write),
     createCategory({ slug, name, description = '', sortOrder = 0, isActive = true }) {
       checkedSlug(slug)
       if (typeof name !== 'string' || !name.trim()) throw new Error('Category name is required')

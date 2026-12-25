@@ -26,7 +26,7 @@ export function createApiServer({ registry, previewOrigin, appOrigin, reportErro
   const handle = registry && appOrigin && privateApi(registry, appOrigin, previewOrigin)
   return createServer(async (request, response) => {
     const path = request.url.split('?', 1)[0]
-    if (handle && path.startsWith('/api/auth/')) {
+    if (handle && /^\/api\/(?:auth|invitations)(?:\/|$)/.test(path)) {
       try {
         sendJson(response, 200, await handle(request, response, path))
       } catch (error) {

@@ -45,6 +45,7 @@ async function fixture(t, appOrigin = origin) {
         res.on('data', chunk => { data += chunk })
         res.on('end', () => {
           const setCookie = res.headers['set-cookie']?.[0]
+          if (!data) return reject(new Error(`Empty response for ${method} ${path} (${res.statusCode})`))
           resolve({ status: res.statusCode, body: JSON.parse(data), setCookie, cookie: setCookie?.split(';')[0] })
         })
       })
@@ -58,7 +59,7 @@ async function fixture(t, appOrigin = origin) {
     const user = await registry.auth.provision(login, body.password, role)
     const result = await call('auth/login', { method: 'POST', body })
     assert.deepEqual(result.body, { user })
-    return { ...result, user, credentials: body }
+    return { cookie: result.cookie, setCookie: result.setCookie, user, credentials: body }
   }
   return { registry, db, errors, call, account, advance(ms) { time += ms } }
 }
@@ -118,4 +119,88 @@ test('failed attempts are bounded across peer headers and expire after the time 
   assert.equal((await attempt('owner', credentials.password)).status, 429)
   advance(900000)
   assert.equal((await attempt('owner', credentials.password)).status, 200)
+})
+
+async function invitationFixture(t) {
+  const f = await fixture(t)
+  const { db, call, account } = f
+  const admin = await account('operator', 'ADMIN')
+  const alice = await account('alice')
+  const bob = await account('bob')
+  db.exec(`
+    INSERT INTO template_categories (slug, name) VALUES ('wedding', 'Wedding');
+    INSERT INTO templates (id, category_id, price_minor) VALUES ('example', 'wedding', 100);
+  `)
+  const schema = {
+    $schema: 'https://json-schema.org/draft/2020-12/schema', type: 'object',
+    required: ['note'], additionalProperties: false, properties: { note: { type: 'string' } },
+  }
+  db.prepare(`INSERT INTO template_versions
+    (template_id, version, manifest_json, schema_json, defaults_json, preview_path, published_path, checksum)
+    VALUES ('example', '1.0.0', '{"name":"Example"}', ?, '{"note":"private"}', 'preview','published', ?)`)
+    .run(JSON.stringify(schema), 'a'.repeat(64))
+
+  const create = (owner, title) => ({
+    method: 'POST', cookie: admin.cookie,
+    body: { ownerId: owner.user.id, title, templateId: 'example', templateVersion: '1.0.0' },
+  })
+  const first = await call('invitations', create(alice, 'Alice event'))
+  const second = await call('invitations', create(bob, 'Bob event'))
+  assert.equal(first.status, 200)
+  assert.equal(second.status, 200)
+  return { ...f, admin, alice, bob, create, a: first.body.draft, b: second.body.draft }
+}
+
+test('guest, two owners and admin see only authorized invitations, statuses and drafts', async t => {
+  const { db, call, admin, alice, bob, a, b } = await invitationFixture(t)
+  db.prepare(`INSERT INTO invitation_publications (invitation_id, revision, protocol_version, data_json)
+    VALUES (?, 1, 1, '{}')`).run(b.id)
+  db.prepare('INSERT INTO active_publications VALUES (?, 1)').run(b.id)
+  assert.equal((await call('templates')).body.templates[0].id, 'example')
+  for (const path of ['invitations', 'invitations/' + a.id, 'invitations/' + b.id + '/draft']) {
+    assert.equal((await call(path)).status, 401)
+  }
+  for (const [owner, own, other, status] of [[alice, a, b, 'draft'], [bob, b, a, 'published']]) {
+    const options = { cookie: owner.cookie, headers: { 'x-role': 'ADMIN', 'x-owner-id': other.ownerId } }
+    const list = await call('invitations?role=ADMIN&ownerId=' + other.ownerId, options)
+    assert.deepEqual(list.body.invitations.map(row => row.id), [own.id])
+    assert.equal(list.body.invitations[0].status, status)
+    assert.equal(JSON.stringify(list.body).includes('private'), false)
+    const detail = await call('invitations/' + own.id, options)
+    assert.deepEqual(detail.body.invitation, list.body.invitations[0])
+    const foreign = await call('invitations/' + other.id, options)
+    assert.equal(foreign.status, 404)
+    assert.deepEqual(foreign.body, (await call('invitations/missing', options)).body)
+    for (const id of [own.id, other.id]) {
+      assert.equal((await call('invitations/' + id + '/draft', options)).status, 403)
+    }
+  }
+  assert.equal((await call('invitations', admin)).body.invitations.length, 2)
+  assert.deepEqual((await call('invitations/' + a.id + '/draft', admin)).body.draft, a)
+})
+
+test('only admin can create and edit, stale sessions and forged fields never change invitations', async t => {
+  const { db, call, admin, alice, bob, create, a } = await invitationFixture(t)
+  const path = 'invitations/' + a.id + '/draft'
+  const edit = { method: 'PUT', cookie: admin.cookie, body: { expectedRevision: 1, data: { note: 'saved' } } }
+  const insert = create(alice, 'Another')
+  for (const [cookie, status] of [[null, 401], [alice.cookie, 403], [bob.cookie, 403]]) {
+    assert.equal((await call(path, { ...edit, cookie, headers: { 'x-role': 'ADMIN' } })).status, status)
+    assert.equal((await call('invitations', { ...insert, cookie })).status, status)
+  }
+  for (const [target, options] of [[path, edit], ['invitations', insert]]) {
+    assert.equal((await call(target, { ...options, headers: { origin: 'https://preview.test' } })).status, 403)
+    assert.equal((await call(target, { ...options, body: { ...options.body, role: 'ADMIN' } })).status, 400)
+  }
+  assert.equal((await call(path, { ...edit, body: { ...edit.body, ownerId: bob.user.id } })).status, 400)
+  assert.equal((await call(path, { ...edit, body: { expectedRevision: 1, data: {} } })).status, 400)
+  assert.equal(db.prepare('SELECT count(*) n FROM invitations').get().n, 2)
+  assert.deepEqual((await call(path, admin)).body.draft, a)
+  const saved = await call(path, edit)
+  assert.equal(saved.body.draft.revision, 2)
+  assert.deepEqual(saved.body.draft.data, edit.body.data)
+  assert.equal((await call(path, edit)).status, 409)
+  db.prepare("UPDATE users SET role = 'USER' WHERE id = ?").run(admin.user.id)
+  assert.equal((await call(path, edit)).status, 403)
+  assert.equal(db.prepare('SELECT revision FROM invitation_drafts WHERE invitation_id = ?').get(a.id).revision, 2)
 })

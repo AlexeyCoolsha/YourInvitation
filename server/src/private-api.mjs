@@ -68,6 +68,22 @@ export function privateApi(registry, appOrigin, previewOrigin) {
       if (!user) throw new ApiError(401, 'unauthenticated')
       return { user }
     }
+    const match = /^\/api\/invitations(?:\/([\w-]{1,64})(\/draft)?)?$/.exec(path)
+    if (match) {
+      const [, id, draft] = match
+      const { invitations } = registry
+      if (method === 'GET') {
+        if (!id) return { invitations: invitations.list(token) }
+        if (draft) return { draft: invitations.draft(token, id) }
+        return { invitation: invitations.detail(token, id) }
+      }
+      if ((!id && method === 'POST') || (draft && method === 'PUT')) {
+        const keys = draft ? ['expectedRevision', 'data'] : ['ownerId', 'title', 'templateId', 'templateVersion']
+        const body = exactFields(await readJson(request, draft ? 1024 * 1024 : 4096), keys)
+        return { draft: invitations.change(token, id, body) }
+      }
+      throw new ApiError(405, 'method_not_allowed')
+    }
     throw new ApiError(404, 'not_found')
   }
 }
