@@ -1,0 +1,73 @@
+import { ApiError } from './auth.mjs'
+
+async function readJson(request, maxBytes) {
+  if (request.headers['content-type']?.split(';')[0].trim().toLowerCase() !== 'application/json') {
+    throw new ApiError(415, 'json_required')
+  }
+  const chunks = []
+  let size = 0
+  for await (const chunk of request.iterator({ destroyOnReturn: false })) {
+    size += chunk.length
+    if (size > maxBytes) {
+      request.resume()
+      throw new ApiError(413, 'body_too_large')
+    }
+    chunks.push(chunk)
+  }
+  try {
+    return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(Buffer.concat(chunks)))
+  } catch { throw new ApiError(400, 'invalid_json') }
+}
+
+function exactFields(body, keys) {
+  if (!body || typeof body !== 'object' || Array.isArray(body) ||
+      Object.keys(body).length !== keys.length || keys.some(key => !Object.hasOwn(body, key))) {
+    throw new ApiError(400, 'invalid_fields')
+  }
+  return body
+}
+
+export function privateApi(registry, appOrigin, previewOrigin) {
+  const site = new URL(appOrigin)
+  const secure = site.protocol === 'https:'
+  if (site.origin !== appOrigin || (!secure && !(site.protocol === 'http:' && site.hostname === '127.0.0.1')) ||
+      (secure && previewOrigin && site.hostname === new URL(previewOrigin).hostname) || appOrigin === previewOrigin) {
+    throw new Error('APP_ORIGIN requires HTTPS or local 127.0.0.1 and isolation from Preview')
+  }
+  const name = secure ? '__Host-invitation' : 'invitation_dev'
+  const scope = secure ? 'Secure; Path=/' : 'Path=/api'
+  function setCookie(response, token, age) {
+    response.setHeader('Set-Cookie', `${name}=${token}; Max-Age=${age}; HttpOnly; SameSite=Strict; ${scope}`)
+  }
+
+  return async function handle(request, response, path) {
+    const { method, headers } = request
+    if (headers.host !== site.host || (headers.origin && headers.origin !== site.origin)) {
+      throw new ApiError(403, 'untrusted_origin')
+    }
+    if (method !== 'GET' && (headers.origin !== site.origin || headers['x-invitation-request'] !== '1')) {
+      throw new ApiError(403, 'untrusted_origin')
+    }
+    const cookies = (headers.cookie || '').split(';').map(pair => pair.trim()).filter(pair => pair.startsWith(name + '='))
+    const value = cookies.length === 1 ? cookies[0].slice(name.length + 1) : ''
+    const token = /^[a-zA-Z0-9_-]{43}$/.test(value) ? value : null
+    const { auth } = registry
+    if (path === '/api/auth/login' && method === 'POST') {
+      const body = exactFields(await readJson(request, 4096), ['login', 'password'])
+      const result = await auth.login(body, request.socket.remoteAddress, token)
+      setCookie(response, result.token, result.maxAge)
+      return { user: result.user }
+    }
+    if (path === '/api/auth/logout' && method === 'POST') {
+      auth.logout(token)
+      setCookie(response, '', 0)
+      return { ok: true }
+    }
+    if (path === '/api/auth/session' && method === 'GET') {
+      const user = auth.current(token)
+      if (!user) throw new ApiError(401, 'unauthenticated')
+      return { user }
+    }
+    throw new ApiError(404, 'not_found')
+  }
+}

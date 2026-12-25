@@ -6,11 +6,12 @@ import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { fileURLToPath } from 'node:url'
 import { parseEnv } from 'node:util'
+import { createAuth } from './auth.mjs'
 import { createDraftRepository } from './invitation-drafts.mjs'
 import { inspectTemplatePackage } from './template-package.mjs'
 
 const project = fileURLToPath(new URL('../../', import.meta.url))
-const migrations = ['001-template-registry.sql', '002-invitations.sql']
+const migrations = ['001-template-registry.sql', '002-invitations.sql', '003-sessions.sql']
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
 function transaction(db, work) {
@@ -124,7 +125,7 @@ const latestVersion = `JOIN template_versions v ON v.release_order = (
 )`
 const asActive = ({ isActive, ...row }) => ({ ...row, isActive: Boolean(isActive) })
 
-export function openTemplateRegistry({ databasePath, artifactRoot } = {}) {
+export function openTemplateRegistry({ databasePath, artifactRoot, now } = {}) {
   let local = {}
   try {
     local = parseEnv(readFileSync(join(project, '.env'), 'utf8'))
@@ -158,6 +159,7 @@ export function openTemplateRegistry({ databasePath, artifactRoot } = {}) {
 
   return {
     close: () => db.close(),
+    auth: createAuth(db, (work) => transaction(db, work), now),
     drafts: createDraftRepository(db, (work) => transaction(db, work)),
     createCategory({ slug, name, description = '', sortOrder = 0, isActive = true }) {
       checkedSlug(slug)

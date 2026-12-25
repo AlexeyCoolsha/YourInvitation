@@ -81,7 +81,7 @@ test('migration persists data; global IDs, private snapshots and immutable versi
     assert.throws(() => db.exec('DELETE FROM template_versions'), /immutable/)
     assert.throws(() => db.exec('INSERT OR REPLACE INTO template_versions SELECT * FROM template_versions'), /immutable/)
     assert.throws(() => db.exec("INSERT INTO templates VALUES ('orphan', 'nonexistent', 0, 1)"), /FOREIGN KEY/)
-    assert.equal(db.prepare('SELECT count(*) AS count FROM registry_migrations').get().count, 2)
+    assert.equal(db.prepare('SELECT count(*) AS count FROM registry_migrations').get().count, 3)
   })
   assert.equal(readdirSync(join(artifactRoot, 'example')).length, 2)
 })

@@ -1,6 +1,6 @@
 import { once } from 'node:events'
 import { pathToFileURL } from 'node:url'
-import { apiHost, getApiPort, getPreviewConfig } from '../../scripts/api-config.mjs'
+import { apiHost, getApiPort, getAppOrigin, getPreviewConfig } from '../../scripts/api-config.mjs'
 import { createPreviewServer } from './preview.js'
 import { createApiServer } from './http.js'
 import { openTemplateRegistry } from './template-registry.mjs'
@@ -8,10 +8,12 @@ import { openTemplateRegistry } from './template-registry.mjs'
 export async function startApi(host = apiHost) {
   const port = getApiPort()
   const preview = getPreviewConfig()
+  const appOrigin = getAppOrigin()
   const registry = openTemplateRegistry()
   const assets = createPreviewServer(registry)
-  const api = createApiServer({ registry, previewOrigin: preview.origin })
+  let api
   try {
+    api = createApiServer({ registry, previewOrigin: preview.origin, appOrigin })
     const previewHost = preview.origin.startsWith('http://') ? host : apiHost
     assets.listen(preview.port, previewHost === true ? undefined : previewHost)
     await once(assets, 'listening')

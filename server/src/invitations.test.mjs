@@ -66,7 +66,7 @@ test('migration upgrades a populated registry, reruns safely and restores from a
     } finally { registry.close() }
     assert.deepEqual(versions(path), original)
     inspect(path, (db) => {
-      assert.equal(db.prepare('SELECT count(*) AS n FROM registry_migrations').get().n, 2)
+      assert.equal(db.prepare('SELECT count(*) AS n FROM registry_migrations').get().n, 3)
       assert.equal(db.prepare('PRAGMA integrity_check').get().integrity_check, 'ok')
       assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(), [])
     })

@@ -21,6 +21,16 @@ function port(key, fallback) {
   return Number(value)
 }
 
+export function getAppOrigin() {
+  const value = setting('APP_ORIGIN', process.env.NODE_ENV === 'production' ? '' : 'http://127.0.0.1:5173')
+  if (!value || (process.env.NODE_ENV === 'production' && !value.startsWith('https://'))) {
+    throw new Error('Set APP_ORIGIN to the HTTPS site origin in production')
+  }
+  const url = new URL(value)
+  if (url.href !== url.origin + '/') throw new Error('APP_ORIGIN must not contain a path or credentials')
+  return url.origin
+}
+
 export const getApiPort = () => port('API_PORT', '3001')
 
 export function getPreviewConfig() {

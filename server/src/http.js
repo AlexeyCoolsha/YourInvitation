@@ -1,4 +1,6 @@
 import { createServer } from 'node:http'
+import { ApiError } from './auth.mjs'
+import { privateApi } from './private-api.mjs'
 
 function sendJson(response, status, payload) {
   response.writeHead(status, {
@@ -8,7 +10,7 @@ function sendJson(response, status, payload) {
   response.end(JSON.stringify(payload))
 }
 
-export function createApiServer({ registry, previewOrigin, reportError = console.error } = {}) {
+export function createApiServer({ registry, previewOrigin, appOrigin, reportError = console.error } = {}) {
   const routes = new Map([['/api/health', () => ({ status: 'ok' })]])
   if (registry) {
     routes.set('/api/template-categories', () => ({ categories: registry.listPublicCategories() }))
@@ -21,8 +23,20 @@ export function createApiServer({ registry, previewOrigin, reportError = console
       }),
     }))
   }
-  return createServer((request, response) => {
-    const read = routes.get(request.url?.split('?', 1)[0])
+  const handle = registry && appOrigin && privateApi(registry, appOrigin, previewOrigin)
+  return createServer(async (request, response) => {
+    const path = request.url.split('?', 1)[0]
+    if (handle && path.startsWith('/api/auth/')) {
+      try {
+        sendJson(response, 200, await handle(request, response, path))
+      } catch (error) {
+        if (error instanceof ApiError) return sendJson(response, error.status, { error: error.code })
+        reportError('Private API request failed')
+        sendJson(response, 500, { error: 'internal_error' })
+      }
+      return
+    }
+    const read = routes.get(path)
     if (!read) {
       sendJson(response, 404, { error: 'not_found' })
       return
@@ -35,7 +49,7 @@ export function createApiServer({ registry, previewOrigin, reportError = console
     try {
       sendJson(response, 200, read())
     } catch (error) {
-      reportError(error)
+      reportError('Public API request failed')
       sendJson(response, 500, { error: 'internal_error' })
     }
   })
