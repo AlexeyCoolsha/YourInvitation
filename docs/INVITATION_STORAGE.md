@@ -28,3 +28,24 @@
 ## Резервирование
 
 До каждой миграции и далее по согласованному расписанию остановить API, CLI и остальные процессы записи. Сохранить согласованный комплект БД и каталога сборок вне узла с ограничением доступа. Хранить несколько поколений, фиксировать версию кода и контрольные суммы. При восстановлении сначала развернуть копию отдельно, сверить целостность SQLite, внешние ключи, количество записей, содержимое черновиков и обе сборки каждой версии. Проверить чтение каталога и только затем переключать пути. При откате к старому серверу использовать совместимую копию БД. Старый код отклоняет незнакомые миграции.
+
+## 4.2. Обновление и восстановление
+
+API и CLI применяют 001 и 002 при первом открытии файла. Перед запуском новой версии на существующем окружении сначала подготовить копию. Пример PowerShell из корня проекта для стандартных путей. Новый каталог создаётся отдельно для каждой операции. Команды не переключают рабочий API.
+
+```powershell
+$ErrorActionPreference = 'Stop'
+$backup = New-Item -ItemType Directory -Path (Join-Path $env:TEMP ("inv-backup-" + [guid]::NewGuid()))
+Copy-Item -LiteralPath storage/registry.sqlite -Destination $backup.FullName
+Copy-Item -LiteralPath storage/artifacts -Destination $backup.FullName -Recurse
+$restore = New-Item -ItemType Directory -Path (Join-Path $env:TEMP ("inv-restore-" + [guid]::NewGuid()))
+Copy-Item -LiteralPath (Join-Path $backup.FullName 'registry.sqlite') -Destination $restore.FullName
+Copy-Item -LiteralPath (Join-Path $backup.FullName 'artifacts') -Destination $restore.FullName -Recurse
+$env:TEMPLATE_REGISTRY_DB = Join-Path $restore.FullName 'registry.sqlite'
+$env:TEMPLATE_ARTIFACT_ROOT = Join-Path $restore.FullName 'artifacts'
+npm run template:list
+if ($LASTEXITCODE -ne 0) { throw 'Migration failed' }
+node -e 'const db=new (require("node:sqlite").DatabaseSync)(process.env.TEMPLATE_REGISTRY_DB,{readOnly:true}); console.log(db.prepare("PRAGMA integrity_check").all(),db.prepare("PRAGMA foreign_key_check").all()); db.close()'
+```
+
+Использовать отдельную сессию PowerShell и закрыть её после проверки. Копировать только после штатного закрытия всех соединений с SQLite и при отсутствии активных журналов. Временный каталог подходит для репетиции. Для реального восстановления взять комплект из защищённого архива и разместить на постоянном томе. Ожидается один результат `ok` и пустой список нарушений. Проверить обе версии реестра до переключения. Для повторной проверки кода запустить `node --test server/src/invitations.test.mjs`.

@@ -9,7 +9,7 @@ import { parseEnv } from 'node:util'
 import { inspectTemplatePackage } from './template-package.mjs'
 
 const project = fileURLToPath(new URL('../../', import.meta.url))
-const migrations = ['001-template-registry.sql']
+const migrations = ['001-template-registry.sql', '002-invitations.sql']
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
 function transaction(db, work) {
