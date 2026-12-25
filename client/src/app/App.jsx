@@ -13,17 +13,21 @@ import AboutPage from '@/pages/about';
 import ContactsPage from '@/pages/contacts';
 
 import LegalPage from '@/pages/legal';
+import Footer from '@/widgets/Footer';
 
 const pages = { home: HomePage, templates: TemplatesPage, about: AboutPage, contacts: ContactsPage, personalDataConsent: LegalPage, privacyPolicy: LegalPage };
 
 function renderPage(location) {
   return (
-    <Routes location={location}>
-      {siteRoutes.map(({ id, path }) => {
-        const Page = pages[id];
-        return <Route key={id} path={path} element={<Page />} />;
-      })}
-    </Routes>
+    <>
+      <Routes location={location}>
+        {siteRoutes.map(({ id, path }) => {
+          const Page = pages[id];
+          return <Route key={id} path={path} element={<Page />} />;
+        })}
+      </Routes>
+      <Footer />
+    </>
   );
 }
 
