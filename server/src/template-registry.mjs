@@ -6,6 +6,7 @@ import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { fileURLToPath } from 'node:url'
 import { parseEnv } from 'node:util'
+import { createDraftRepository } from './invitation-drafts.mjs'
 import { inspectTemplatePackage } from './template-package.mjs'
 
 const project = fileURLToPath(new URL('../../', import.meta.url))
@@ -157,6 +158,7 @@ export function openTemplateRegistry({ databasePath, artifactRoot } = {}) {
 
   return {
     close: () => db.close(),
+    drafts: createDraftRepository(db, (work) => transaction(db, work)),
     createCategory({ slug, name, description = '', sortOrder = 0, isActive = true }) {
       checkedSlug(slug)
       if (typeof name !== 'string' || !name.trim()) throw new Error('Category name is required')
