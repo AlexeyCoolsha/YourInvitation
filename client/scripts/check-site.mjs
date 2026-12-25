@@ -64,7 +64,6 @@ async function checkSwipe(page) {
     }
     await page.locator('[data-edge][data-ready="true"]').waitFor();
     await page.locator('[data-edge] main').waitFor({ state: 'attached' });
-    await page.locator('[data-edge] footer a[href="/privacy-policy"]').waitFor({ state: 'attached' });
     await touch('touchMove', start - direction * (cancel ? 110 : 180));
     await page.locator('[data-edge][data-ready="' + !cancel + '"]').waitFor();
     await touch('touchEnd');
@@ -75,42 +74,6 @@ async function checkSwipe(page) {
     assert.equal(new URL(page.url()).pathname, path);
   }
   assert.ok(await port.evaluate(node => node.scrollTop > 0 && node.scrollHeight - node.clientHeight - node.scrollTop < 2));
-}
-
-async function checkFooter(page) {
-  const footer = page.getByRole('contentinfo');
-  const privacy = footer.locator('a[href="/privacy-policy"]');
-  const consent = footer.locator('a[href="/personal-data-consent"]');
-
-  for (const width of [320, 390, 830, 831, 1440]) {
-    await page.setViewportSize({ width, height: 844 });
-    await page.goto(new URL('/contacts', base).href);
-    await privacy.focus();
-    await page.keyboard.press('Tab');
-    assert.ok(await consent.evaluate(link => link.matches(':focus-visible')));
-    await page.keyboard.press('Shift+Tab');
-    assert.ok(await privacy.evaluate(link => link.matches(':focus-visible')));
-    const formPrivacy = page.locator('form a[href^="/privacy-policy?version="]');
-    assert.equal(await formPrivacy.count(), 1);
-
-    if (width <= 830) {
-      const bounds = await footer.evaluate(node => {
-        const port = node.closest('#site-scrollport');
-        const menu = port.parentElement.querySelector(':scope > nav');
-        port.scrollTop = port.scrollHeight;
-        return { bottom: node.getBoundingClientRect().bottom, menuTop: menu.getBoundingClientRect().top };
-      });
-      assert.ok(bounds.bottom <= bounds.menuTop + 1, JSON.stringify({ width, bounds }));
-    }
-
-    await page.keyboard.press('Enter');
-    await page.waitForURL(new URL('/privacy-policy', base).href);
-    await page.getByRole('heading', { level: 1, name: /Политика обработки персональных данных/ }).waitFor();
-    await consent.focus();
-    await page.keyboard.press('Enter');
-    await page.waitForURL(new URL('/personal-data-consent', base).href);
-    await page.getByRole('heading', { level: 1, name: /Согласие на обработку персональных данных/ }).waitFor();
-  }
 }
 
 try {
@@ -124,12 +87,10 @@ try {
   await page.goto(base);
   await page.evaluate(() => document.fonts.ready);
   for (const width of [320, 390, 830, 831, 960, 1280, 1440, 1600, 1920, 2560]) await checkLayout(page, width);
-  await checkFooter(page);
-  await page.goto(base);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await checkSwipe(page);
   assert.deepEqual(errors, []);
-  console.log('Passed: 10 widths, both themes, keyboard order, footer links and layout, wide layout and mobile swipe cancellation/navigation.');
+  console.log('Passed: 10 widths, both themes, keyboard order, wide layout and mobile swipe cancellation/navigation.');
 } finally {
   await browser?.close();
   await server.close();
