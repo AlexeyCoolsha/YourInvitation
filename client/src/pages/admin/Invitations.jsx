@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { Link } from 'react-router';
 import Button from '@su/Button';
 import { useResource } from './api';
 import LoadState from './LoadState';
@@ -38,7 +39,7 @@ function CreateDraft({ api, owners, templates, onCreated, refresh }) {
   return (
     <form className={styles.panel} onSubmit={submit}>
       <h2>Новое приглашение</h2>
-      <label>Название<input name="title" placeholder="Например, свадьба Анны и Ильи" required maxLength={200} /></label>
+      <label>Название<input name="title" placeholder="Свадьба Анны и Ильи" required maxLength={200} /></label>
       <label>Владелец<select name="owner" defaultValue="" required>
         <option value="" disabled>Выберите владельца</option>
         {owners.map(({ id, login }) => <option key={id} value={id}>{login || id}</option>)}
@@ -94,7 +95,12 @@ export default function Invitations({ api }) {
                 </div>
                 <p>Владелец · {owners.get(row.ownerId) || row.ownerId}</p>
                 <p>Шаблон · {row.templateId} · {row.templateVersion}</p>
-                <small>ID · {row.id}</small>
+                <div className={styles.actions}>
+                  <small>ID · {row.id}</small>
+                  <Link className={styles.history} to={'/admin/audit?invitationId=' + encodeURIComponent(row.id)}>
+                    История приглашения
+                  </Link>
+                </div>
               </li>
             ))}</ul>}
         </section>

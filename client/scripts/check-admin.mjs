@@ -35,7 +35,8 @@ try {
   const api = createApiServer({ registry, appOrigin: base });
   proxy.on('request', (req, res) => api.emit('request', req, res));
   browser = await chromium.launch({ channel: 'chrome' });
-  const page = await browser.newPage({ reducedMotion: 'reduce', colorScheme: 'light' });
+  const context = await browser.newContext({ reducedMotion: 'reduce', colorScheme: 'light' });
+  const page = await context.newPage();
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   page.setDefaultTimeout(6000);
@@ -71,7 +72,16 @@ try {
   await login('operator');
   await button('Выйти').waitFor();
   assert.equal(page.url(), direct);
+  let resume;
+  const delayed = new Promise(resolve => { resume = resolve; });
+  await page.route('**/api/auth/session', async route => {
+    await delayed;
+    await route.continue();
+  }, { times: 1 });
   await page.reload();
+  await visible('Проверяем сессию…');
+  assert.equal(await page.locator('nav, form, li').count(), 0);
+  resume();
   await button('Выйти').waitFor();
   await layout();
 
@@ -106,16 +116,63 @@ try {
   await visible('Версия проверена. Изменений нет.');
   assert.equal(registry.listPublicTemplates()[0].version, '1.1.0');
 
+  // Equal timestamps exercise cursor ordering across page boundaries.
+  for (let i = 0; i < 4; i++) registry.auth.revoke('owner');
+  await page.getByRole('link', { name: 'Приглашения', exact: true }).click();
+  await page.getByRole('link', { name: 'История приглашения' }).click();
+  await visible('Создание приглашения');
+  await visible('Страница 1');
+  assert.equal(await page.locator('ol li').count(), 1);
+  assert.match(await page.locator('time').innerText(), /GMT/);
+  const filter = page.getByRole('combobox', { name: 'Приглашение', exact: true });
+  const id = await filter.inputValue();
+  assert.ok(id);
+  await filter.selectOption('');
+  await button('Далее').waitFor();
+  const numbers = () => page.locator('time').evaluateAll(nodes =>
+    nodes.map(node => Number(node.innerText.split('№ ')[1])));
+  const first = await numbers();
+  assert.equal(first.length, 10);
+  assert.ok(first.every((n, i) => !i || n < first[i - 1]));
+  await button('Далее').click();
+  await visible('Страница 2');
+  assert.ok((await numbers())[0] < first.at(-1));
+  await button('Назад').click();
+  await visible('Страница 1');
+  assert.deepEqual(await numbers(), first);
+  await button('Далее').click();
+  await visible('Страница 2');
+  await filter.selectOption(id);
+  await visible('Страница 1');
+  await visible('Создание приглашения');
+  await layout();
+  await page.goto(base + '/admin/audit?invitationId=missing');
+  await visible('Событий пока нет.');
+  await page.route('**/api/audit?*', route => route.fulfill({ status: 500, json: {} }), { times: 1 });
+  await filter.selectOption('');
+  await button('Повторить').click();
+  await visible('Страница 1');
+  await page.locator('time').first().waitFor();
   time += 28800000;
   await page.evaluate(() => window.dispatchEvent(new Event('focus')));
   await visible('Вход в панель');
+  assert.equal(await page.locator('time').count(), 0);
   await login('operator');
+  await page.locator('time').first().waitFor();
+  const second = await context.newPage();
+  second.setDefaultTimeout(6000);
+  await second.goto(base + '/admin/audit');
+  await second.locator('time').first().waitFor();
+  await page.bringToFront();
   await button('Выйти').click();
   await visible('Вход в панель');
+  await second.getByText('Вход в панель', { exact: true }).waitFor();
+  assert.equal(await second.locator('time').count(), 0);
+  await second.close();
   await page.reload();
   await visible('Вход в панель');
   assert.deepEqual(errors, []);
-  console.log('Passed: admin session, direct link, keyboard, role denial, expiry, logout, themes and layout.');
+  console.log('Passed: admin session, direct link, keyboard, role denial, expiry, logout, themes, layout, draft creation, releases and audit.');
 } finally {
   await browser?.close();
   await server?.close();

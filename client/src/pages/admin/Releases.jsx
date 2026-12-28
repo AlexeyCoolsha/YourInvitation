@@ -70,7 +70,7 @@ function ReleaseForm({ api, slots }) {
         <p>Проверены манифест, схема и начальные данные.</p>
         <ul className={styles.list}>{review.builds.map(build => (
           <li key={build.target}>{build.target === 'preview' ? 'Предпросмотр' : 'Публикация'} ·
-            {' '}{build.count} файлов · {build.bytes.toLocaleString('ru-RU')} байт</li>
+            {' '}файлов — {build.count} · {build.bytes.toLocaleString('ru-RU')} байт</li>
         ))}</ul>
         <p>SHA-256<br /><small>{review.checksum}</small></p>
         {!review.active && <p>Шаблон или категория неактивны. Версия не появится в публичном каталоге.</p>}

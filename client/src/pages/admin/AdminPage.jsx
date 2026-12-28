@@ -4,6 +4,7 @@ import ThemeToggle from '@/features/theme-toggle';
 import Button from '@su/Button';
 import { useDocumentTitle } from '@s/lib/useDocumentTitle';
 import { useSession } from './useSession';
+import Audit from './Audit';
 import Releases from './Releases';
 import Invitations from './Invitations';
 import styles from './Admin.module.css';
@@ -68,10 +69,12 @@ export default function AdminPage() {
             <nav aria-label="Разделы панели">
               <NavLink to="/admin/invitations">Приглашения</NavLink>
               <NavLink to="/admin/templates">Шаблоны</NavLink>
+              <NavLink to="/admin/audit">Журнал</NavLink>
             </nav>
             <Routes>
               <Route path="invitations" element={<Invitations api={session.api} />} />
               <Route path="templates" element={<Releases api={session.api} />} />
+              <Route path="audit" element={<Audit api={session.api} />} />
               <Route path="*" element={<Navigate to="/admin/invitations" replace />} />
             </Routes>
           </main>

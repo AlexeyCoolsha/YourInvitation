@@ -10,10 +10,14 @@ export function useSession() {
   const channel = useRef(null);
 
   useEffect(() => {
+    if (!window.BroadcastChannel) return;
     const events = new BroadcastChannel('admin-session');
     channel.current = events;
     events.onmessage = () => setStatus('checking');
-    return () => events.close();
+    return () => {
+      events.close();
+      channel.current = null;
+    };
   }, []);
 
   useEffect(() => {
@@ -58,7 +62,7 @@ export function useSession() {
   async function login(credentials) {
     const { user } = await request('auth/login', { body: credentials });
     setStatus(access(user));
-    channel.current.postMessage('changed');
+    channel.current?.postMessage('changed');
   }
 
   async function logout() {
@@ -66,7 +70,7 @@ export function useSession() {
     try {
       await request('auth/logout', { body: {} });
       setStatus('login');
-      channel.current.postMessage('changed');
+      channel.current?.postMessage('changed');
     } catch {
       setStatus('logoutFailed');
     }
