@@ -106,11 +106,14 @@ try {
   await layout();
 
   await page.getByRole('link', { name: 'Шаблоны' }).click();
+  await visible('Wedding · Версия 1.0.0');
+  await visible('В каталоге');
   await button('Проверить сборку').click();
   await visible('Example · 1.1.0');
   await layout();
   await button('Зарегистрировать').click();
   await visible('Версия зарегистрирована.');
+  await visible('Wedding · Версия 1.1.0');
   await button('Проверить сборку').click();
   await button('Зарегистрировать').click();
   await visible('Версия проверена. Изменений нет.');
@@ -121,6 +124,9 @@ try {
   await page.getByRole('link', { name: 'Приглашения', exact: true }).click();
   await page.getByRole('link', { name: 'История приглашения' }).click();
   await visible('Создание приглашения');
+  await visible('Автор · operator');
+  await page.getByText('Идентификаторы', { exact: true }).click();
+  await page.getByText(/^ID автора · /).waitFor();
   await visible('Страница 1');
   assert.equal(await page.locator('ol li').count(), 1);
   assert.match(await page.locator('time').innerText(), /GMT/);
@@ -136,6 +142,8 @@ try {
   assert.ok(first.every((n, i) => !i || n < first[i - 1]));
   await button('Далее').click();
   await visible('Страница 2');
+  await visible('Создание администратора');
+  await visible('Аккаунт · operator');
   assert.ok((await numbers())[0] < first.at(-1));
   await button('Назад').click();
   await visible('Страница 1');

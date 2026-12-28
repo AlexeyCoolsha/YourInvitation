@@ -41,9 +41,18 @@ function Events({ api, path, cursors, setCursors }) {
                 {dateFormat.format(event.occurredAt)} · № {event.id}
               </time>
               <div className={styles.details}>
-                <p>Автор · {event.actorId}</p>
-                <p>Объект · {event.objectId || '—'}</p>
+                <p>Автор · {event.actorLogin || (event.actorId === 'operator' ? 'Оператор сервера'
+                  : event.actorId === 'anonymous' ? 'Неизвестный пользователь' : event.actorId)}</p>
+                {event.objectId && event.objectId !== event.actorId &&
+                  <p>{event.objectLogin ? 'Аккаунт' : 'Объект'} · {event.objectLogin || event.objectId}</p>}
               </div>
+              {(event.actorLogin || event.objectLogin) && (
+                <details>
+                  <summary>Идентификаторы</summary>
+                  {event.actorLogin && <p>ID автора · {event.actorId}</p>}
+                  {event.objectLogin && event.actorId !== event.objectId && <p>ID аккаунта · {event.objectId}</p>}
+                </details>
+              )}
             </li>
           ))}
         </ol>

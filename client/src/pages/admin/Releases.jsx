@@ -18,7 +18,7 @@ const errors = {
   version_conflict: results.version_conflict,
 };
 
-function ReleaseForm({ api, slots }) {
+function ReleaseForm({ api, slots, onRegistered }) {
   const [slot, setSlot] = useState(slots[0]);
   const [review, setReview] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -38,6 +38,7 @@ function ReleaseForm({ api, slots }) {
       if (register) {
         const result = await api('admin/releases/register', { body: { slot, checksum: review.checksum } });
         setReview(review);
+        onRegistered();
         setDone(result.status === 'registered' ? 'Версия зарегистрирована.' : 'Версия проверена. Изменений нет.');
       } else {
         setReview(await api('admin/releases/inspect', { body: { slot } }));
@@ -83,15 +84,35 @@ function ReleaseForm({ api, slots }) {
 
 export default function Releases({ api }) {
   const resource = useResource(api, 'admin/releases');
+  const catalog = useResource(api, 'admin/templates');
   return (
     <>
       <div className={styles.actions}>
         <h1>Шаблоны</h1>
-        <Button variant="header-link" onClick={resource.reload}>Обновить список</Button>
+        <Button variant="header-link" onClick={() => { catalog.reload(); resource.reload(); }}>Обновить список</Button>
       </div>
-      {!resource.data ? <LoadState resource={resource} /> : resource.data.slots.length
-        ? <ReleaseForm api={api} slots={resource.data.slots} />
-        : <p>Готовых сборок пока нет. Поместите проверенный пакет в папку поставок на сервере.</p>}
+      <section className={styles.stack} aria-label="Зарегистрированные шаблоны">
+        <h2>Зарегистрированные шаблоны</h2>
+        {!catalog.data ? <LoadState resource={catalog} /> : !catalog.data.templates.length
+          ? <p>В реестре пока нет шаблонов.</p>
+          : <ul className={styles.list}>{catalog.data.templates.map(template => (
+            <li key={template.id}>
+              <div className={styles.actions}>
+                <strong>{template.name}</strong>
+                <span className={styles.badge}>{!template.isActive ? 'Шаблон отключён'
+                  : template.categoryActive ? 'В каталоге' : 'Категория отключена'}</span>
+              </div>
+              <p>{template.category} · Версия {template.version}</p>
+              <small>{template.id}</small>
+            </li>
+          ))}</ul>}
+      </section>
+      <section className={styles.stack}>
+        <h2>Регистрация сборок</h2>
+        {!resource.data ? <LoadState resource={resource} /> : resource.data.slots.length
+          ? <ReleaseForm api={api} slots={resource.data.slots} onRegistered={catalog.reload} />
+          : <p>Новых сборок для регистрации нет.</p>}
+      </section>
     </>
   );
 }

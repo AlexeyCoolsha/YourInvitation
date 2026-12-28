@@ -35,7 +35,12 @@ export function createAudit(db, now = Date.now) {
       params.push(invitationId)
     }
     const events = db.prepare(`SELECT id, occurred_at AS occurredAt, actor_id AS actorId, action,
-      object_id AS objectId, result FROM audit_events WHERE ${filters.join(' AND ')}
+      object_id AS objectId, result, actor.login AS actorLogin, target.login AS objectLogin
+      FROM audit_events
+      LEFT JOIN credentials actor ON actor.user_id = actor_id
+      LEFT JOIN credentials target ON target.user_id = object_id
+        AND action IN ('account.bootstrap', 'account.create', 'session.login', 'session.logout', 'session.revoke')
+      WHERE ${filters.join(' AND ')}
       ORDER BY id DESC LIMIT ?`).all(...params, limit + 1)
     const more = events.length > limit
     if (more) events.pop()

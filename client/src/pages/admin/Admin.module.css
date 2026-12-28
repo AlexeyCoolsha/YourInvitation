@@ -139,6 +139,8 @@
 .actions > * { min-width: 0; }
 .notice { padding-top: 12px; }
 .list { list-style: none; padding: 0; }
+.list summary { cursor: pointer; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
+.list details p { margin-top: 6px; font-size: 14px; }
 .list li {
   border-top: 1px solid var(--border);
   display: grid;

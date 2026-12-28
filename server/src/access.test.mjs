@@ -237,8 +237,14 @@ test('audit is admin-only, filters by invitation, paginates equal times and omit
   const all = (await call('audit', admin)).body.events
   assert.ok(all.some(event => event.action === 'account.bootstrap'))
   assert.ok(all.some(event => event.action === 'session.login'))
-  const serialized = JSON.stringify([all, db.prepare('SELECT * FROM audit_events').all(), errors])
-  for (const secret of [note, 'Alice event', 'alice', admin.cookie.split('=')[1], admin.credentials.password]) {
+  const stored = db.prepare('SELECT * FROM audit_events').all()
+  assert.ok(!JSON.stringify(stored).includes('alice'))
+  assert.equal(all.find(e => e.action === 'account.bootstrap').objectLogin, 'operator')
+  assert.equal(all.find(e => e.action === 'account.bootstrap').actorLogin, null)
+  assert.equal(all.find(e => e.action === 'session.login' && e.actorId === alice.user.id).actorLogin, 'alice')
+  assert.equal(page.events[0].objectLogin, null)
+  const serialized = JSON.stringify([all, stored, errors])
+  for (const secret of [note, 'Alice event', admin.cookie.split('=')[1], admin.credentials.password]) {
     assert.equal(serialized.includes(secret), false)
   }
   await call('auth/logout', { method: 'POST', cookie: admin.cookie })
@@ -277,6 +283,11 @@ test('only admins see owner choices and creation checks current catalog eligibil
   assert.deepEqual(a.data, { note: 'private' })
   assert.equal((await call('invitations', create(admin, 'Bad owner'))).status, 404)
   db.exec('UPDATE template_categories SET is_active = 0')
+  assert.equal((await call('admin/templates')).status, 401)
+  assert.equal((await call('admin/templates', alice)).status, 403)
+  assert.deepEqual((await call('admin/templates', admin)).body.templates, [{
+    id: 'example', name: 'Example', category: 'Wedding', version: '1.0.0', isActive: true, categoryActive: false,
+  }])
   assert.deepEqual((await call(path, admin)).body.templates, [])
   assert.equal((await call('invitations', create(alice, 'Stale'))).status, 409)
   assert.deepEqual((await call('invitations/' + a.id + '/draft', admin)).body.draft, a)

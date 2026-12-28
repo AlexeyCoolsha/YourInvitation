@@ -1,4 +1,5 @@
 import { ApiError } from './auth.mjs'
+import { requireAdmin } from './invitation-access.mjs'
 
 async function readJson(request, maxBytes) {
   if (request.headers['content-type']?.split(';')[0].trim().toLowerCase() !== 'application/json') {
@@ -67,6 +68,15 @@ export function privateApi(registry, appOrigin, previewOrigin) {
       const user = auth.current(token)
       if (!user) throw new ApiError(401, 'unauthenticated')
       return { user }
+    }
+    if (path === '/api/admin/templates' && method === 'GET') {
+      requireAdmin(auth, token)
+      const categories = new Map(registry.listCategories().map(row => [row.slug, row]))
+      const templates = registry.listTemplates().map(({ id, name, category, version, isActive }) => {
+        const group = categories.get(category)
+        return { id, name, version, category: group.name, isActive, categoryActive: group.isActive }
+      })
+      return { templates }
     }
     if (path === '/api/admin/releases' && method === 'GET') return registry.releases.list(token)
     if (path === '/api/admin/releases/inspect' && method === 'POST') {
