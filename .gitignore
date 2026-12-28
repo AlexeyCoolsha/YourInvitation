@@ -6,3 +6,4 @@ node_modules/
 /storage/registry.sqlite*
 
 /client/your-invitation-frontend-v1.zip
+/storage/releases/

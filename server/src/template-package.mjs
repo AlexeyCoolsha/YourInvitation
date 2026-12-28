@@ -102,7 +102,7 @@ function parseJson(bytes, filename) {
   return value
 }
 
-function validateSchemaAndDefaults(schema, defaults) {
+export function compileTemplateSchema(schema) {
   if (!schema || schema.$schema !== draft) throw new Error('schema.json must declare JSON Schema Draft 2020-12')
   const schemas = [schema]
   while (schemas.length) {
@@ -134,7 +134,12 @@ function validateSchemaAndDefaults(schema, defaults) {
     throw new Error(`Invalid schema.json: ${error.message}`, { cause: error })
   }
   if (validate.$async) throw new Error('schema.json must be synchronous')
-  if (!validate(defaults)) throw new Error(`Invalid defaults.json: ${ajv.errorsText(validate.errors)}`)
+  return validate
+}
+
+function validateSchemaAndDefaults(schema, defaults) {
+  const validate = compileTemplateSchema(schema)
+  if (!validate(defaults)) throw new Error(`Invalid defaults.json: ${manifestAjv.errorsText(validate.errors)}`)
 }
 
 function safeComponent(component) {

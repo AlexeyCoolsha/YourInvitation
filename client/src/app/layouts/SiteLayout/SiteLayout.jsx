@@ -20,7 +20,7 @@ function SiteLayout({ children, renderPage }) {
   const mobile = useSyncExternalStore(subscribeToLayout, isMobile, isServerMobile);
   const { pathname } = useLocation();
   const { pull, ripple, handlers } = useSectionSwipe(pathname);
-  const hideMobileHeader = ['/templates', '/about', '/contacts'].includes(pathname.replace(/\/+$/, ''));
+  const compactMobileHeader = ['/templates', '/about', '/contacts'].includes(pathname.replace(/\/+$/, ''));
   return (
     <Container className={styles.root}>
       <div
@@ -30,7 +30,7 @@ function SiteLayout({ children, renderPage }) {
         data-pulling={mobile && pull ? '' : undefined}
         {...(mobile && handlers)}
       >
-        <Header navigation={!mobile && <SiteNavigation />} hideOnMobile={hideMobileHeader} />
+        <Header navigation={!mobile && <SiteNavigation />} compactOnMobile={compactMobileHeader} />
         {children}
       </div>
       {mobile && <SwipeActions pull={pull} ripple={ripple} renderPage={renderPage} />}

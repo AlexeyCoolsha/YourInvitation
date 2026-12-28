@@ -28,7 +28,12 @@ export default defineConfig(({ command }) => ({
   ...(command === 'serve' && {
     server: {
       host: apiHost,
-      proxy: { '^/api(?:/|\\?|$)': `http://${apiHost}:${getApiPort()}` },
+      proxy: {
+        '^/api(?:/|\\?|$)': {
+          target: `http://${apiHost}:${getApiPort()}`,
+          changeOrigin: false, // Keep the browser-facing Host for the API origin check.
+        },
+      },
     },
   }),
   resolve: {
