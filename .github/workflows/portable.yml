@@ -36,6 +36,12 @@ jobs:
           npm --prefix templates/wedding/wedding-invite ci
           npm run build:static
           test -s client/dist/templates/wedding-invite/index.html
+      - name: Verify local startup and restart
+        run: |
+          npm run local:check
+          npm run local:stop
+          npm run local:check
+          npm run local:stop
       - run: npm run build
       - name: Verify standalone install
         run: |
