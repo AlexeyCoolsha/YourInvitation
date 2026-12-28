@@ -42,8 +42,6 @@ jobs:
           cp -R dist "$RUNNER_TEMP/standalone"
           cd "$RUNNER_TEMP/standalone"
           npm ci --prefix server --omit=dev --ignore-scripts
-          npm install --prefix server/postgres --ignore-scripts --omit=dev
-          cat server/postgres/package-lock.json
           DATABASE_URL=postgres://postgres:local_ci_only@127.0.0.1:5432/invitation_test node "$GITHUB_WORKSPACE/deploy/check-dist.mjs" "$PWD" "$RUNNER_TEMP/data"
       - run: tar -czf invitation.tar.gz dist
       - uses: actions/upload-artifact@v4

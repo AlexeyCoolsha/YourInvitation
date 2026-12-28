@@ -88,6 +88,7 @@ export function createAuth(db, transaction, audit, now = Date.now) {
       throw new ApiError(400, 'invalid_birth_date')
     }
     if (pending >= 4 || !await allowAttempt(null, peer)) throw new ApiError(429, 'try_later')
+    if (pending >= 4) throw new ApiError(429, 'try_later')
     pending++
     try {
       return await createAccount(login, password, 'USER', { email, firstName, lastName, birthDate }, previous)
@@ -125,6 +126,7 @@ export function createAuth(db, transaction, audit, now = Date.now) {
     } else login = normalize(login, password)
     if (pending >= 4 || !await allowAttempt(login, peer)) throw new ApiError(429, 'try_later')
     const row = await db.prepare('SELECT * FROM credentials WHERE login = ?').get(login)
+    if (pending >= 4) throw new ApiError(429, 'try_later')
     pending++
     try {
       const hash = await hashPassword(password, row?.salt ?? randomBytes(16))
@@ -149,7 +151,7 @@ export function createAuth(db, transaction, audit, now = Date.now) {
   }
 
   async function removeSession(token) {
-    const user = current(token)
+    const user = await current(token)
     await db.prepare('DELETE FROM sessions WHERE token_hash = ?').run(digest(token))
     if (user) await audit.record(user.id, 'session.logout', user.id)
   }

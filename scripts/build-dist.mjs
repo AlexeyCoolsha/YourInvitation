@@ -28,7 +28,7 @@ try {
   copy('client/dist', 'client/public')
   copy(source + '/dist-preview', 'client/public/templates/wedding-invite')
   for (const path of ['server/src/template-package.mjs', 'server/postgres', 'server/package.json', 'server/package-lock.json',
-    'scripts/api-config.mjs', 'scripts/account.mjs', 'scripts/template-cli.mjs', 'scaffolds/template/manifest.schema.json']) copy(path)
+    'scripts/api-config.mjs', 'scripts/import-sqlite.mjs', 'scripts/account.mjs', 'scripts/template-cli.mjs', 'scaffolds/template/manifest.schema.json']) copy(path)
   copy('deploy/start.mjs', 'start.mjs')
   copy('deploy/Caddyfile.example', 'Caddyfile.example')
   copy('docs/DEPLOY.md', 'README.md')

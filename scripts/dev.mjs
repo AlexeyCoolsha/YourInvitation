@@ -1,6 +1,6 @@
 import { createRequire } from 'node:module'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { startApi } from '../server/src/index.js'
+import { startApi } from '../server/postgres/index.js'
 import { parseHost } from './host-args.mjs'
 
 const host = parseHost(process.argv.slice(2))
