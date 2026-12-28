@@ -34,7 +34,7 @@ function translateError(error) {
   }
 }
 
-export function createInvitationAccess(db, auth, transaction) {
+export function createInvitationAccess(db, auth, transaction, audit) {
   // The service owns the entire write transaction, including the authorization check.
   const drafts = createDraftRepository(db, work => work())
 
@@ -59,24 +59,44 @@ export function createInvitationAccess(db, auth, transaction) {
     return record
   }
 
+  function create(body) {
+    if (typeof body.ownerId !== 'string' || typeof body.title !== 'string' || body.title.length > 200 ||
+        typeof body.templateId !== 'string' || typeof body.templateVersion !== 'string') {
+      throw new ApiError(400, 'invalid_invitation')
+    }
+    if (!db.prepare('SELECT 1 FROM users WHERE id = ?').get(body.ownerId)) {
+      throw new ApiError(404, 'not_found')
+    }
+    return drafts.create(body)
+  }
+
   function change(token, id, body) {
+    const action = id ? 'draft.save' : 'invitation.create'
+    let actor
     try {
       return transaction(() => {
-        requireAdmin(auth, token)
-        if (id) return drafts.save(id, body)
-        if (typeof body.ownerId !== 'string' || typeof body.title !== 'string' || body.title.length > 200 ||
-            typeof body.templateId !== 'string' || typeof body.templateVersion !== 'string') {
-          throw new ApiError(400, 'invalid_invitation')
-        }
-        if (!db.prepare('SELECT 1 FROM users WHERE id = ?').get(body.ownerId)) {
-          throw new ApiError(404, 'not_found')
-        }
-        return drafts.create(body)
+        actor = requireUser(auth, token)
+        if (actor.role !== 'ADMIN') throw new ApiError(403, 'forbidden')
+        const record = id ? drafts.save(id, body) : create(body)
+        audit.record(actor.id, action, record.id)
+        return record
       })
     } catch (error) {
-      throw translateError(error)
+      const failure = translateError(error)
+      if (actor) {
+        // The business transaction has rolled back. Never copy arbitrary URL input into the log.
+        const target = id && db.prepare('SELECT id FROM invitations WHERE id = ?').get(id)
+        const result = failure.status === 403 ? 'denied' : failure.status === 409 ? 'conflict' : 'failed'
+        audit.record(actor.id, action, target?.id ?? null, result)
+      }
+      throw failure
     }
   }
 
-  return { list, detail, draft, change }
+  function history(token, query) {
+    requireAdmin(auth, token)
+    return audit.list(query)
+  }
+
+  return { list, detail, draft, change, history }
 }

@@ -25,7 +25,7 @@ function normalize(login, password) {
   return login.toLowerCase()
 }
 
-export function createAuth(db, transaction, now = Date.now) {
+export function createAuth(db, transaction, audit, now = Date.now) {
   let pending = 0
 
   // Only the local operator can provision accounts. No role input from HTTP.
@@ -41,6 +41,7 @@ export function createAuth(db, transaction, now = Date.now) {
       const id = randomUUID()
       db.prepare('INSERT INTO users (id, role) VALUES (?, ?)').run(id, role)
       db.prepare('INSERT INTO credentials VALUES (?, ?, ?, ?)').run(id, login, salt, hash)
+      audit.record('operator', role === 'ADMIN' ? 'account.bootstrap' : 'account.create', id)
       return { id, role }
     })
   }
@@ -71,26 +72,39 @@ export function createAuth(db, transaction, now = Date.now) {
     try {
       const hash = await hashPassword(password, row?.salt ?? randomBytes(16))
       if (!timingSafeEqual(hash, row?.password_hash ?? Buffer.alloc(64)) || !row) {
+        audit.record('anonymous', 'session.login', null, 'denied')
         throw new ApiError(401, 'invalid_credentials')
       }
       return transaction(() => {
         db.prepare('DELETE FROM login_attempts WHERE bucket = ?').run(digest('account:' + login))
         db.prepare('DELETE FROM sessions WHERE expires_at <= ?').run(now())
-        if (previous) logout(previous)
+        if (previous) removeSession(previous)
         const token = randomBytes(32).toString('base64url')
         db.prepare('INSERT INTO sessions VALUES (?, ?, ?)').run(digest(token), row.user_id, now() + lifetime * 1000)
+        audit.record(row.user_id, 'session.login', row.user_id)
         return { token, user: current(token), maxAge: lifetime }
       })
     } finally { pending-- }
   }
 
+  function removeSession(token) {
+    const user = current(token)
+    db.prepare('DELETE FROM sessions WHERE token_hash = ?').run(digest(token))
+    if (user) audit.record(user.id, 'session.logout', user.id)
+  }
+
   function logout(token) {
-    if (token) db.prepare('DELETE FROM sessions WHERE token_hash = ?').run(digest(token))
+    if (token) transaction(() => removeSession(token))
   }
 
   function revoke(login) {
-    return db.prepare(`DELETE FROM sessions WHERE user_id =
-      (SELECT user_id FROM credentials WHERE login = ?)`).run(login.toLowerCase()).changes
+    return transaction(() => {
+      const row = db.prepare('SELECT user_id FROM credentials WHERE login = ?').get(login.toLowerCase())
+      if (!row) return 0
+      const { changes } = db.prepare('DELETE FROM sessions WHERE user_id = ?').run(row.user_id)
+      audit.record('operator', 'session.revoke', row.user_id)
+      return changes
+    })
   }
 
   return { provision, login, current, logout, revoke }

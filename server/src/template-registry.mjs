@@ -7,12 +7,13 @@ import { DatabaseSync } from 'node:sqlite'
 import { fileURLToPath } from 'node:url'
 import { parseEnv } from 'node:util'
 import { createInvitationAccess } from './invitation-access.mjs'
+import { createAudit } from './audit.mjs'
 import { createAuth } from './auth.mjs'
 import { createDraftRepository } from './invitation-drafts.mjs'
 import { inspectTemplatePackage } from './template-package.mjs'
 
 const project = fileURLToPath(new URL('../../', import.meta.url))
-const migrations = ['001-template-registry.sql', '002-invitations.sql', '003-sessions.sql']
+const migrations = ['001-template-registry.sql', '002-invitations.sql', '003-sessions.sql', '004-audit.sql']
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
 function transaction(db, work) {
@@ -159,11 +160,12 @@ export function openTemplateRegistry({ databasePath, artifactRoot, now } = {}) {
   }
 
   const write = work => transaction(db, work)
-  const auth = createAuth(db, write, now)
+  const audit = createAudit(db, now)
+  const auth = createAuth(db, write, audit, now)
   return {
     close: () => db.close(),
     auth,
-    invitations: createInvitationAccess(db, auth, write),
+    invitations: createInvitationAccess(db, auth, write, audit),
     drafts: createDraftRepository(db, write),
     createCategory({ slug, name, description = '', sortOrder = 0, isActive = true }) {
       checkedSlug(slug)

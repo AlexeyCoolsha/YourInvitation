@@ -68,6 +68,9 @@ export function privateApi(registry, appOrigin, previewOrigin) {
       if (!user) throw new ApiError(401, 'unauthenticated')
       return { user }
     }
+    if (path === '/api/audit' && method === 'GET') {
+      return registry.invitations.history(token, new URL(request.url, site).searchParams)
+    }
     const match = /^\/api\/invitations(?:\/([\w-]{1,64})(\/draft)?)?$/.exec(path)
     if (match) {
       const [, id, draft] = match

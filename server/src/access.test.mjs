@@ -204,3 +204,61 @@ test('only admin can create and edit, stale sessions and forged fields never cha
   assert.equal((await call(path, edit)).status, 403)
   assert.equal(db.prepare('SELECT revision FROM invitation_drafts WHERE invitation_id = ?').get(a.id).revision, 2)
 })
+
+test('audit is admin-only, filters by invitation, paginates equal times and omits secrets', async t => {
+  const { db, call, admin, alice, a, b, errors } = await invitationFixture(t)
+  const path = 'invitations/' + a.id + '/draft'
+  const note = 'confidential-configuration'
+  const change = { method: 'PUT', cookie: admin.cookie, body: { expectedRevision: 1, data: { note } } }
+  assert.equal((await call(path, change)).status, 200)
+  assert.equal((await call(path, change)).status, 409)
+  assert.equal((await call(path, { ...change, cookie: alice.cookie })).status, 403)
+  assert.equal((await call('audit')).status, 401)
+  assert.equal((await call('audit?role=ADMIN', alice)).status, 403)
+  for (const invalid of ['limit=0', 'limit=101', 'before=bad', 'limit=1&limit=2', 'invitationId=']) {
+    assert.equal((await call('audit?' + invalid, admin)).status, 400)
+  }
+  const filter = 'audit?invitationId=' + a.id
+  const page = (await call(filter + '&limit=2', admin)).body
+  assert.deepEqual(page.events.map(event => event.result), ['denied', 'conflict'])
+  assert.deepEqual(page.events.map(event => event.actorId), [alice.user.id, admin.user.id])
+  assert.equal(page.nextBefore, page.events[1].id)
+  const next = (await call(filter + '&limit=2&before=' + page.nextBefore, admin)).body
+  assert.equal(next.nextBefore, null)
+  const events = [...page.events, ...next.events]
+  assert.deepEqual(events.map(event => event.action), ['draft.save', 'draft.save', 'draft.save', 'invitation.create'])
+  assert.equal(new Set(events.map(event => event.occurredAt)).size, 1)
+  assert.ok(events.every((event, index) => event.objectId === a.id && (!index || event.id < events[index - 1].id)))
+  assert.deepEqual(events, (await call(filter, admin)).body.events)
+  assert.equal((await call('audit?invitationId=' + b.id, admin)).body.events.length, 1)
+  const all = (await call('audit', admin)).body.events
+  assert.ok(all.some(event => event.action === 'account.bootstrap'))
+  assert.ok(all.some(event => event.action === 'session.login'))
+  const serialized = JSON.stringify([all, db.prepare('SELECT * FROM audit_events').all(), errors])
+  for (const secret of [note, 'Alice event', 'alice', admin.cookie.split('=')[1], admin.credentials.password]) {
+    assert.equal(serialized.includes(secret), false)
+  }
+  await call('auth/logout', { method: 'POST', cookie: admin.cookie })
+  assert.equal((await call('audit', admin)).status, 401)
+})
+
+test('audit failure rolls back draft and creation, and no success is reported after rollback', async t => {
+  const { db, call, admin, alice, create, a, errors } = await invitationFixture(t)
+  db.exec(`CREATE TRIGGER fail_success BEFORE INSERT ON audit_events WHEN NEW.result = 'success'
+    BEGIN SELECT RAISE(ABORT, 'test-only sensitive failure'); END`)
+  const path = 'invitations/' + a.id + '/draft'
+  const edit = { method: 'PUT', cookie: admin.cookie, body: { expectedRevision: 1, data: { note: 'must not persist' } } }
+  const failed = await call(path, edit)
+  assert.equal(failed.status, 500)
+  assert.deepEqual(failed.body, { error: 'internal_error' })
+  assert.equal((await call('invitations', create(alice, 'Rollback'))).status, 500)
+  assert.equal(db.prepare('SELECT count(*) n FROM invitations').get().n, 2)
+  assert.deepEqual((await call(path, admin)).body.draft, a)
+  const events = (await call('audit?invitationId=' + a.id, admin)).body.events
+  assert.deepEqual(events.map(event => event.result), ['failed', 'success'])
+  assert.equal(events[1].action, 'invitation.create')
+  assert.deepEqual(errors, ['Private API request failed', 'Private API request failed'])
+  db.exec('DROP TRIGGER fail_success')
+  assert.equal((await call(path, edit)).status, 200)
+  assert.equal((await call('audit?invitationId=' + a.id, admin)).body.events[0].result, 'success')
+})
