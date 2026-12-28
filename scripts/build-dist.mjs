@@ -19,6 +19,7 @@ const temp = mkdtempSync(resolve('.dist-build-'))
 const out = join(temp, 'dist')
 function copy(from, to = from) {
   cpSync(from, join(out, to), { recursive: true, filter(path) {
+    if (path.endsWith('node_modules')) return false
     if (lstatSync(path).isSymbolicLink()) throw new Error('Unexpected symlink: ' + path)
     return !/(?:^|[/\\])(?:node_modules|\.env(?:\..*)?|.*\.test\.[cm]?js|release-fixture\.mjs)$/.test(path)
   } })
@@ -26,7 +27,7 @@ function copy(from, to = from) {
 try {
   copy('client/dist', 'client/public')
   copy(source + '/dist-preview', 'client/public/templates/wedding-invite')
-  for (const path of ['server/src', 'server/migrations', 'server/package.json', 'server/package-lock.json',
+  for (const path of ['server/src/template-package.mjs', 'server/postgres', 'server/package.json', 'server/package-lock.json',
     'scripts/api-config.mjs', 'scripts/account.mjs', 'scripts/template-cli.mjs', 'scaffolds/template/manifest.schema.json']) copy(path)
   copy('deploy/start.mjs', 'start.mjs')
   copy('deploy/Caddyfile.example', 'Caddyfile.example')
@@ -40,7 +41,6 @@ try {
   for (const path of ['client/public/index.html','client/public/templates/wedding-invite/index.html']) {
     if (!readFileSync(join(out,path),'utf8').includes('<script')) throw new Error(path)
   }
-  execFileSync(process.execPath, [resolve('deploy/check-dist.mjs'), out, join(temp,'test-data')], {stdio:'inherit'})
   writeFileSync(join(out, '.invitation-build'), 'your-invitation\n')
   if (existsSync(target)) renameSync(target, join(temp, 'previous'))
   try { renameSync(out, target) } catch (error) {

@@ -9,7 +9,7 @@ if (!data || !isAbsolute(data)) throw new Error('Set INVITATION_DATA to an absol
 mkdirSync(data, {recursive:true,mode:0o700})
 const rel = relative(realpathSync(root), realpathSync(data))
 if (!(rel.startsWith('..'+sep) || rel === '..' || isAbsolute(rel))) throw new Error('Keep data outside dist')
-process.env.TEMPLATE_REGISTRY_DB = resolve(data,'registry.sqlite')
+if (!process.env.DATABASE_URL) throw new Error('DATABASE_URL is required')
 process.env.TEMPLATE_ARTIFACT_ROOT = resolve(data,'artifacts')
 process.env.TEMPLATE_RELEASE_INBOX = resolve(data,'releases')
 const args = process.argv.slice(2)
@@ -21,6 +21,6 @@ if (args[0] === 'account') {
   await runTemplateCli(args.slice(1))
 } else {
   if (args.length || !process.env.PREVIEW_ORIGIN?.startsWith('https://')) throw new Error('Set PREVIEW_ORIGIN to a separate HTTPS origin')
-  const {startApi} = await import('./server/src/index.js')
+  const {startApi} = await import('./server/postgres/index.js')
   await startApi()
 }
