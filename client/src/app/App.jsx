@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { Routes, Route, useLocation, useMatch } from 'react-router';
 import { getTemplateBySlug } from '@/entities/template';
 import TemplatePreviewPage from '@/pages/template-preview';
@@ -13,6 +14,8 @@ import AboutPage from '@/pages/about';
 import ContactsPage from '@/pages/contacts';
 
 import LegalPage from '@/pages/legal';
+
+const AdminPage = lazy(() => import('@/pages/admin'));
 
 const pages = { home: HomePage, templates: TemplatesPage, about: AboutPage, contacts: ContactsPage, personalDataConsent: LegalPage, privacyPolicy: LegalPage };
 
@@ -33,6 +36,9 @@ function App() {
   const template = getTemplateBySlug(slug);
   return (
     <Routes>
+      <Route path="/admin/*" element={
+        <Suspense fallback={<p role="status">Загрузка…</p>}><AdminPage /></Suspense>
+      } />
       <Route path="/templates/:slug" element={
         <TemplatePreviewPage key={location.key} template={template} />
       } />

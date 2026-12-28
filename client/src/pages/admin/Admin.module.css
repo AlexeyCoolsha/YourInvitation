@@ -1,0 +1,80 @@
+.shell {
+  height: 100dvh;
+  overflow: auto;
+  padding: 0 clamp(16px, 5vw, 88px) max(env(safe-area-inset-bottom), 48px);
+  color: var(--text-tab);
+  overflow-wrap: anywhere;
+}
+
+.shell :is(header, main) {
+  max-width: 1240px;
+  margin-inline: auto;
+}
+
+.header {
+  min-height: 82px;
+  display: flex;
+  gap: clamp(8px, 2vw, 24px);
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  margin-right: auto;
+  color: var(--text-h);
+  font: 600 clamp(20px, 3vw, 32px)/1 var(--heading);
+  font-style: italic;
+}
+
+.gate {
+  display: grid;
+  place-items: center;
+  min-height: calc(90dvh - 82px);
+  padding-top: 32px;
+}
+
+.gate section {
+  width: min(440px, 100%);
+  padding: clamp(20px, 4vw, 44px);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+}
+
+.stack {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: .16em;
+  font-size: 12px;
+}
+
+.shell h1 {
+  font-size: clamp(34px, 5vw, 52px);
+  line-height: 1.08;
+}
+
+.shell label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.shell :is(input, select) {
+  background: var(--bg-secondary);
+  border: 1px solid var(--accent);
+  border-radius: 2px;
+  color: var(--text-h);
+  width: 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  min-height: 46px;
+}
+
+.shell :focus-visible { outline-color: var(--text-tab); }
+.shell button:disabled { opacity: .6; cursor: wait; }
+.shell [role='alert'] { color: #983b27; }
+:global([data-theme='dark']) .shell [role='alert'] { color: #ffb79f; }
