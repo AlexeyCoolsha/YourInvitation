@@ -7,3 +7,6 @@ node_modules/
 
 /client/your-invitation-frontend-v1.zip
 /storage/releases/
+
+/dist/
+/.dist-build-*/

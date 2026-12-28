@@ -8,7 +8,7 @@
     "dev": "node --watch scripts/dev.mjs",
     "dev:client": "npm --prefix client run dev --",
     "dev:server": "npm --prefix server run dev",
-    "build": "npm --prefix client run build",
+    "build": "node scripts/build-dist.mjs",
     "lint": "npm --prefix client run lint && npm --prefix server run lint",
     "test": "npm --prefix client test && npm --prefix server test",
     "category:create": "node scripts/template-cli.mjs category:create",
@@ -19,7 +19,8 @@
     "template:validate": "node scripts/template-cli.mjs template:validate",
     "template:register": "node scripts/template-cli.mjs template:register",
     "template:list": "node scripts/template-cli.mjs template:list",
-    "preview": "node scripts/preview.mjs"
+    "preview": "node scripts/preview.mjs",
+    "build:client": "npm --prefix client run build"
   },
   "workspaces": [
     "client",
