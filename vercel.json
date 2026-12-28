@@ -1,7 +1,7 @@
 {
   "framework": "vite",
   "installCommand": "npm ci && npm --prefix templates/wedding/wedding-invite ci",
-  "buildCommand": "VITE_TEMPLATE_CATALOG=legacy npm run build:client && npm --prefix templates/wedding/wedding-invite run build:preview && mkdir -p client/dist/templates && cp -R templates/wedding/wedding-invite/dist-preview client/dist/templates/wedding-invite",
+  "buildCommand": "VITE_STATIC_ONLY=true VITE_TEMPLATE_CATALOG=legacy npm run build:client && npm --prefix templates/wedding/wedding-invite run build:preview && mkdir -p client/dist/templates && cp -R templates/wedding/wedding-invite/dist-preview client/dist/templates/wedding-invite",
   "outputDirectory": "client/dist",
   "rewrites": [
     {

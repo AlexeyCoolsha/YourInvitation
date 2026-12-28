@@ -2,8 +2,8 @@
 
 Node.js 24 LTS и npm. В корне исходников выполните npm ci и npm run build.
 Сборка также устанавливает зависимости свадебного шаблона, проверяет его и запускает API с временной БД.
-Перенесите весь dist в /srv/invitation/dist. Публикуйте только dist/public.
-Для полностью статической версии установите VITE_TEMPLATE_CATALOG=legacy перед сборкой.
+Перенесите весь dist в /srv/invitation/dist. Публикуйте только dist/client/public.
+Для полностью статической версии установите VITE_TEMPLATE_CATALOG=legacy и VITE_STATIC_ONLY=true перед сборкой.
 Vercel использует этот режим. Для работы аккаунтов нужен постоянный сервер.
 
 ## Первый запуск на Linux

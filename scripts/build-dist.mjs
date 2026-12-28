@@ -24,8 +24,8 @@ function copy(from, to = from) {
   } })
 }
 try {
-  copy('client/dist', 'public')
-  copy(source + '/dist-preview', 'public/templates/wedding-invite')
+  copy('client/dist', 'client/public')
+  copy(source + '/dist-preview', 'client/public/templates/wedding-invite')
   for (const path of ['server/src', 'server/migrations', 'server/package.json', 'server/package-lock.json',
     'scripts/api-config.mjs', 'scripts/account.mjs', 'scripts/template-cli.mjs', 'scaffolds/template/manifest.schema.json']) copy(path)
   copy('deploy/start.mjs', 'start.mjs')
@@ -37,7 +37,7 @@ try {
   const wedding = join(out, 'wedding')
   const { checksum } = inspectTemplatePackage(wedding, { requireArtifacts: true, requireChecksum: false })
   writeFileSync(join(wedding, 'checksum.txt'), checksum + '\n')
-  for (const path of ['public/index.html','public/templates/wedding-invite/index.html']) {
+  for (const path of ['client/public/index.html','client/public/templates/wedding-invite/index.html']) {
     if (!readFileSync(join(out,path),'utf8').includes('<script')) throw new Error(path)
   }
   execFileSync(process.execPath, [resolve('deploy/check-dist.mjs'), out, join(temp,'test-data')], {stdio:'inherit'})

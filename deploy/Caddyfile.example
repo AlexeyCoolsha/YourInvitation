@@ -5,7 +5,7 @@ invite.example.com {
         reverse_proxy 127.0.0.1:3001
     }
     handle {
-        root * /srv/invitation/dist/public
+        root * /srv/invitation/dist/client/public
         @spa path /admin /admin/* /templates /about /contacts /privacy-policy /personal-data-consent
         rewrite @spa /index.html
         file_server

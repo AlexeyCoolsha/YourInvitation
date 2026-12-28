@@ -37,7 +37,9 @@ function App() {
   return (
     <Routes>
       <Route path="/admin/*" element={
-        <Suspense fallback={<p role="status">Загрузка…</p>}><AdminPage /></Suspense>
+        import.meta.env.VITE_STATIC_ONLY === 'true' ? (
+          <main><p>Панель доступна на сервере приложения.</p><a href="/">На главную</a></main>
+        ) : <Suspense fallback={<p role="status">Загрузка…</p>}><AdminPage /></Suspense>
       } />
       <Route path="/templates/:slug" element={
         <TemplatePreviewPage key={location.key} template={template} />
