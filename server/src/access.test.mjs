@@ -203,8 +203,11 @@ test('only admin can create and edit, stale sessions and forged fields never cha
   assert.equal(saved.body.draft.revision, 2)
   assert.deepEqual(saved.body.draft.data, edit.body.data)
   assert.equal((await call(path, edit)).status, 409)
-  db.prepare("UPDATE users SET role = 'USER' WHERE id = ?").run(admin.user.id)
-  assert.equal((await call(path, edit)).status, 403)
+  assert.throws(() => db.prepare("UPDATE users SET role = 'USER' WHERE id = ?").run(admin.user.id), /permanent/)
+  db.prepare("UPDATE users SET role = 'ADMIN' WHERE id = ?").run(alice.user.id)
+  assert.equal((await call(path, alice)).status, 200)
+  db.prepare("UPDATE users SET role = 'USER' WHERE id = ?").run(alice.user.id)
+  assert.equal((await call(path, { ...edit, cookie: alice.cookie })).status, 403)
   assert.equal(db.prepare('SELECT revision FROM invitation_drafts WHERE invitation_id = ?').get(a.id).revision, 2)
 })
 
@@ -351,4 +354,75 @@ test('trusted releases require admin, review, immutable versions and atomic audi
   assert.deepEqual(events.map(e => e.result), ['success', 'failed', 'conflict', 'conflict', 'failed', 'unchanged', 'success', 'failed', 'denied'])
   assert.equal(events[0].objectId, 'example@1.1.0')
   assert.equal(events[0].actorId, admin.user.id)
+})
+test('registration creates a private profile and session atomically, never accepting role input', async t => {
+  const { db, call, account } = await fixture(t)
+  const admin = await account('admin', 'ADMIN')
+  const body = { login: 'NewUser', email: 'Example@site.test', firstName: 'Анна', lastName: 'Орлова',
+    birthDate: '2000-02-29', consent: true, password: password() }
+  const register = (patch, headers) => call('auth/register', { method: 'POST', body: { ...body, ...patch }, headers })
+  for (const patch of [{ role: 'ADMIN' }, { permanent: true }, { firstName: '  ' }, { email: 'bad' },
+    { consent: false }, { password: 'short' }, { birthDate: '2001-02-29' }, { birthDate: '2999-01-01' }]) {
+    assert.equal((await register(patch)).status, 400)
+  }
+  assert.equal((await register({}, { origin: 'https://other.test' })).status, 403)
+  db.exec("CREATE TRIGGER broken BEFORE INSERT ON sessions BEGIN SELECT RAISE(ABORT, 'failed'); END")
+  assert.equal((await register()).status, 500)
+  assert.equal(db.prepare('SELECT count(*) n FROM users').get().n, 1)
+  db.exec('DROP TRIGGER broken')
+  const results = await Promise.all([register(), register()])
+  assert.deepEqual(results.map(r => r.status).sort(), [200, 409])
+  const session = results.find(r => r.status === 200)
+  const { id } = session.body.user
+  assert.deepEqual(session.body.user, { id, role: 'USER', login: 'NewUser', permanent: false })
+  assert.deepEqual((await call('auth/session', { cookie: session.cookie })).body, session.body)
+  assert.equal((await register({ login: 'other', email: 'example@site.test' })).status, 409)
+  assert.equal((await register({ login: 'newuser', email: 'other@site.test' })).status, 409)
+  assert.equal(db.prepare('SELECT birth_date FROM account_profiles WHERE user_id = ?').get(id).birth_date, body.birthDate)
+  assert.equal((await call('admin/users', { cookie: session.cookie })).status, 403)
+  assert.equal((await call('admin/users')).status, 401)
+  const events = (await call('audit', admin)).body.events
+  assert.equal(events.filter(e => e.action === 'account.register').length, 1)
+  for (const field of ['email', 'firstName', 'lastName', 'birthDate', 'password']) {
+    assert.ok(!JSON.stringify(events).includes(body[field]))
+  }
+  for (const login of ['newuser', 'EXAMPLE@site.test']) {
+    const result = await call('auth/login', { method: 'POST', body: { login, password: body.password } })
+    assert.deepEqual(result.body, session.body)
+  }
+})
+
+test('only the permanent admin changes roles and revokes sessions, including after promotion', async t => {
+  const { db, call, account } = await fixture(t)
+  const root = await account('admin', 'ADMIN')
+  const alice = await account('alice')
+  const bob = await account('bob')
+  const change = (actor, target, action) => call('admin/users/' + target.user.id + '/' + action,
+    { method: 'POST', cookie: actor.cookie, body: {} })
+  assert.equal((await change(alice, alice, 'promote')).status, 403)
+  assert.equal((await change(root, root, 'demote')).status, 409)
+  assert.equal((await change(root, root, 'revoke')).status, 409)
+  assert.equal((await change(root, alice, 'promote')).status, 200)
+  assert.equal((await call('auth/session', alice)).status, 401)
+  const elevated = await call('auth/login', { method: 'POST', body: alice.credentials })
+  assert.equal(elevated.body.user.role, 'ADMIN')
+  assert.equal((await call('admin/users', { cookie: elevated.cookie })).body.canManage, false)
+  assert.equal((await change(elevated, root, 'demote')).status, 403)
+  assert.equal((await change(elevated, bob, 'promote')).status, 403)
+  assert.equal((await change(root, alice, 'demote')).status, 200)
+  assert.equal((await call('admin/users', { cookie: elevated.cookie })).status, 401)
+  assert.equal((await change(root, bob, 'revoke')).status, 200)
+  assert.equal((await call('auth/session', bob)).status, 401)
+  assert.equal(db.prepare("SELECT count(*) n FROM users WHERE role='ADMIN'").get().n, 1)
+  const events = (await call('audit', root)).body.events
+  assert.ok(events.some(e => e.action === 'account.demote' && e.objectLogin === 'alice' && e.result === 'success'))
+})
+
+test('local Vite accepts the localhost alias only on the configured port with matching origin', async t => {
+  const { call } = await fixture(t, 'http://127.0.0.1:5173')
+  const post = (host, origin) => call('auth/logout', { method: 'POST', headers: { host, origin } })
+  assert.equal((await post('localhost:5173', 'http://localhost:5173')).status, 200)
+  assert.equal((await post('localhost:5173', 'http://127.0.0.1:5173')).status, 403)
+  assert.equal((await post('localhost:3002', 'http://localhost:3002')).status, 403)
+  assert.equal((await post('example.test:5173', 'http://example.test:5173')).status, 403)
 })

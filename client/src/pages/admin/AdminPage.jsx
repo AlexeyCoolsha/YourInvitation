@@ -4,6 +4,7 @@ import ThemeToggle from '@/features/theme-toggle';
 import Button from '@su/Button';
 import { useDocumentTitle } from '@s/lib/useDocumentTitle';
 import { useAdminSession } from './useSession';
+import Users from './Users';
 import Audit from './Audit';
 import Releases from './Releases';
 import Invitations from './Invitations';
@@ -28,18 +29,21 @@ export default function AdminPage() {
         <Link to="/" className={styles.brand}>Твоё приглашение</Link>
         <ThemeToggle />
         {['admin', 'user'].includes(session.status) &&
-          <Button variant="header-link" onClick={session.logout}>Выйти</Button>}
+          <><span className={styles.nickname}>{session.nickname}</span>
+            <Button variant="header-link" onClick={session.logout}>Выйти</Button></>}
       </header>
       {session.status === 'admin'
         ? <main className={styles.workspace}>
             <nav aria-label="Разделы панели">
               <NavLink to="/admin/invitations">Приглашения</NavLink>
               <NavLink to="/admin/templates">Шаблоны</NavLink>
+              <NavLink to="/admin/users">Пользователи</NavLink>
               <NavLink to="/admin/audit">Журнал</NavLink>
             </nav>
             <Routes>
               <Route path="invitations" element={<Invitations api={session.api} />} />
               <Route path="templates" element={<Releases api={session.api} />} />
+              <Route path="users" element={<Users api={session.api} />} />
               <Route path="audit" element={<Audit api={session.api} />} />
               <Route path="*" element={<Navigate to="/admin/invitations" replace />} />
             </Routes>

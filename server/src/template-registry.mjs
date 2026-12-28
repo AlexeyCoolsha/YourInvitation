@@ -7,6 +7,7 @@ import { DatabaseSync } from 'node:sqlite'
 import { fileURLToPath } from 'node:url'
 import { parseEnv } from 'node:util'
 import { createInvitationAccess } from './invitation-access.mjs'
+import { createAccountAdmin } from './account-admin.mjs'
 import { createAudit } from './audit.mjs'
 import { createTemplateAdmin } from './template-admin.mjs'
 import { ApiError, createAuth } from './auth.mjs'
@@ -14,7 +15,7 @@ import { createDraftRepository } from './invitation-drafts.mjs'
 import { inspectTemplatePackage } from './template-package.mjs'
 
 const project = fileURLToPath(new URL('../../', import.meta.url))
-const migrations = ['001-template-registry.sql', '002-invitations.sql', '003-sessions.sql', '004-audit.sql', '005-template-audit.sql']
+const migrations = ['001-template-registry.sql', '002-invitations.sql', '003-sessions.sql', '004-audit.sql', '005-template-audit.sql', '006-accounts.sql']
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
 function transaction(db, work) {
@@ -253,6 +254,7 @@ export function openTemplateRegistry({ databasePath, artifactRoot, releaseInbox,
   return {
     close: () => db.close(),
     auth,
+    accounts: createAccountAdmin(db, auth, write, audit),
     releases: createTemplateAdmin({ inbox, auth, audit, install, describe }),
     invitations: createInvitationAccess(db, auth, write, audit, () => templates({}, true)),
     drafts: createDraftRepository(db, write),

@@ -2,11 +2,13 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router';
 import Button from '@su/Button';
+import RegistrationForm from './RegistrationForm';
 import LoginForm from './LoginForm';
 import { useSession } from './useSession';
 import styles from './Session.module.css';
 
-function LoginDialog({ session, dismiss }) {
+function AccountDialog({ session, dismiss, signedIn }) {
+  const [creating, setCreating] = useState(false);
   const ref = useRef(null);
   useLayoutEffect(() => {
     const dialog = ref.current;
@@ -32,16 +34,27 @@ function LoginDialog({ session, dismiss }) {
             <path d="M5 5l14 14M19 5 5 19" />
           </svg>
         </Button>
-        {session.status === 'logoutFailed' ? (
+        {signedIn ? (
+          <>
+            <h2 id="login-heading" className={styles.name}>{session.nickname}</h2>
+            <p>{session.status === 'admin' ? 'Администратор' : 'Пользователь'}</p>
+            <Button onClick={session.logout}>Выйти</Button>
+          </>
+        ) : session.status === 'logoutFailed' ? (
           <>
             <h2 id="login-heading">Выход из аккаунта</h2>
             <p role="alert">Сервер не подтвердил выход.</p>
             <Button onClick={session.logout}>Повторить выход</Button>
           </>
+        ) : creating ? (
+          <RegistrationForm register={session.register} showLogin={() => setCreating(false)} />
         ) : (
-          <LoginForm login={session.login}>
-            <h2 id="login-heading">Вход в аккаунт</h2>
-          </LoginForm>
+          <>
+            <LoginForm login={session.login}>
+              <h2 id="login-heading">Вход в аккаунт</h2>
+            </LoginForm>
+            <button type="button" className={styles.switch} onClick={() => setCreating(true)}>Зарегистрироваться</button>
+          </>
         )}
       </div>
     </dialog>,
@@ -58,7 +71,7 @@ export default function SessionActions() {
 function Controls({ session, signedIn }) {
   const [open, setOpen] = useState(false);
   const busy = ['checking', 'leaving'].includes(session.status);
-  const label = signedIn || session.status === 'logoutFailed' ? 'Выйти' : 'Войти';
+  const label = signedIn ? session.nickname : session.status === 'logoutFailed' ? 'Выйти' : 'Войти';
 
   return (
     <div className={styles.actions}>
@@ -74,23 +87,19 @@ function Controls({ session, signedIn }) {
         </Link>
       )}
       <Button variant="unstyled" className={styles.trigger} disabled={busy}
-        aria-label={label} aria-haspopup={signedIn ? undefined : 'dialog'}
-        onClick={() => signedIn ? session.logout() : setOpen(true)}>
+        aria-label={signedIn ? 'Аккаунт ' + label : label} aria-haspopup="dialog"
+        onClick={() => setOpen(true)}>
         <svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.65"
           strokeLinecap="round" strokeLinejoin="round" fill="none" aria-hidden="true">
-          {signedIn ? <path d="M10 4H4v16h6M10 12h11m-5-5 5 5-5 5" /> : (
-            <>
-              <circle cx="12" cy="7.5" r="4" />
-              <path d="M4.5 21a7.5 7.5 0 0 1 15 0" />
-            </>
-          )}
+          <circle cx="12" cy="7.5" r="4" />
+          <path d="M4.5 21a7.5 7.5 0 0 1 15 0" />
         </svg>
-        <span>{label}</span>
+        <span className={styles.nickname}>{label}</span>
       </Button>
       {session.status === 'logoutFailed' && !open &&
         <span className={styles.error} role="alert">Выход не подтверждён</span>}
-      {open && !signedIn && !busy &&
-        <LoginDialog session={session} dismiss={() => setOpen(false)} />}
+      {open && !busy &&
+        <AccountDialog signedIn={signedIn} session={session} dismiss={() => setOpen(false)} />}
     </div>
   );
 }

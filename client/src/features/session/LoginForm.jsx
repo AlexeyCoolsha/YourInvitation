@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Button from '@su/Button';
+import PasswordField from './PasswordField';
 import styles from './Session.module.css';
 
 export default function LoginForm({ login, children }) {
@@ -28,8 +29,8 @@ export default function LoginForm({ login, children }) {
   return (
     <form className={styles.form} onSubmit={submit} aria-busy={busy}>
       {children}
-      <label>Логин<input name="login" autoComplete="username" required maxLength={64} /></label>
-      <label>Пароль<input name="password" type="password" autoComplete="current-password" required maxLength={256} /></label>
+      <label>Ник или почта<input name="login" autoComplete="username" autoCapitalize="none" required maxLength={254} /></label>
+      <PasswordField />
       {error && <p role="alert">{error}</p>}
       <Button type="submit" disabled={busy}>{busy ? 'Входим…' : 'Войти'}</Button>
     </form>

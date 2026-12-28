@@ -39,7 +39,7 @@ export function createAudit(db, now = Date.now) {
       FROM audit_events
       LEFT JOIN credentials actor ON actor.user_id = actor_id
       LEFT JOIN credentials target ON target.user_id = object_id
-        AND action IN ('account.bootstrap', 'account.create', 'session.login', 'session.logout', 'session.revoke')
+        AND action IN ('account.bootstrap', 'account.create', 'account.register', 'account.promote', 'account.demote', 'session.login', 'session.logout', 'session.revoke')
       WHERE ${filters.join(' AND ')}
       ORDER BY id DESC LIMIT ?`).all(...params, limit + 1)
     const more = events.length > limit

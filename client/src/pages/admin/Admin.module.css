@@ -177,3 +177,21 @@
   .workspace nav { justify-content: space-between; gap: 10px; font-size: 15px; }
   .actions :global(.button--primary) { padding-inline: 14px; }
 }
+
+.nickname { color: var(--text-h); overflow-wrap: anywhere; max-width: 30%; }
+.header button { flex-shrink: 0; }
+.management { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+.management button { text-decoration: underline; text-underline-offset: 4px; white-space: normal; }
+.confirm {
+  padding: 18px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+}
+@media (max-width: 440px) {
+  .workspace nav { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+  .workspace nav a { padding-block: 10px; }
+  .header { flex-wrap: wrap; gap: 4px 10px; padding-block: 10px; }
+  .header .brand { flex-basis: 100%; }
+  .nickname { max-width: 50%; }
+  .header button:first-of-type { margin-right: auto; }
+}

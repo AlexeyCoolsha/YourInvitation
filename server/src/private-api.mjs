@@ -35,6 +35,7 @@ export function privateApi(registry, appOrigin, previewOrigin) {
       (secure && previewOrigin && site.hostname === new URL(previewOrigin).hostname) || appOrigin === previewOrigin) {
     throw new Error('APP_ORIGIN requires HTTPS or local 127.0.0.1 and isolation from Preview')
   }
+  const localAlias = !secure && new URL(site.origin.replace('127.0.0.1', 'localhost'))
   const name = secure ? '__Host-invitation' : 'invitation_dev'
   const scope = secure ? 'Secure; Path=/' : 'Path=/api'
   function setCookie(response, token, age) {
@@ -43,16 +44,24 @@ export function privateApi(registry, appOrigin, previewOrigin) {
 
   return async function handle(request, response, path) {
     const { method, headers } = request
-    if (headers.host !== site.host || (headers.origin && headers.origin !== site.origin)) {
+    const expected = localAlias && headers.host === localAlias.host ? localAlias : site
+    if (headers.host !== expected.host || (headers.origin && headers.origin !== expected.origin)) {
       throw new ApiError(403, 'untrusted_origin')
     }
-    if (method !== 'GET' && (headers.origin !== site.origin || headers['x-invitation-request'] !== '1')) {
+    if (method !== 'GET' && (headers.origin !== expected.origin || headers['x-invitation-request'] !== '1')) {
       throw new ApiError(403, 'untrusted_origin')
     }
     const cookies = (headers.cookie || '').split(';').map(pair => pair.trim()).filter(pair => pair.startsWith(name + '='))
     const value = cookies.length === 1 ? cookies[0].slice(name.length + 1) : ''
     const token = /^[a-zA-Z0-9_-]{43}$/.test(value) ? value : null
     const { auth } = registry
+    if (path === '/api/auth/register' && method === 'POST') {
+      const fields = ['login', 'password', 'firstName', 'lastName', 'birthDate', 'email', 'consent']
+      const body = exactFields(await readJson(request, 8192), fields)
+      const result = await auth.register(body, request.socket.remoteAddress, token)
+      setCookie(response, result.token, result.maxAge)
+      return { user: result.user }
+    }
     if (path === '/api/auth/login' && method === 'POST') {
       const body = exactFields(await readJson(request, 4096), ['login', 'password'])
       const result = await auth.login(body, request.socket.remoteAddress, token)
@@ -68,6 +77,12 @@ export function privateApi(registry, appOrigin, previewOrigin) {
       const user = auth.current(token)
       if (!user) throw new ApiError(401, 'unauthenticated')
       return { user }
+    }
+    if (path === '/api/admin/users' && method === 'GET') return registry.accounts.list(token)
+    const account = /^\/api\/admin\/users\/([\w-]{1,64})\/(promote|demote|revoke)$/.exec(path)
+    if (account && method === 'POST') {
+      exactFields(await readJson(request, 1024), [])
+      return registry.accounts.change(token, account[1], account[2])
     }
     if (path === '/api/admin/templates' && method === 'GET') {
       requireAdmin(auth, token)

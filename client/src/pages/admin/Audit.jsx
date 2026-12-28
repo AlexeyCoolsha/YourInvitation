@@ -7,6 +7,9 @@ import styles from './Admin.module.css';
 
 const actions = {
   'account.bootstrap': 'Создание администратора',
+  'account.register': 'Регистрация',
+  'account.promote': 'Назначение администратора',
+  'account.demote': 'Снятие прав администратора',
   'account.create': 'Создание пользователя',
   'session.login': 'Вход',
   'session.logout': 'Выход',

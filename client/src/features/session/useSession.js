@@ -7,6 +7,7 @@ function access(user) {
 
 export function useSession() {
   const [status, setStatus] = useState('checking');
+  const [nickname, setNickname] = useState('');
   const channel = useRef(null);
 
   useEffect(() => {
@@ -30,7 +31,10 @@ export function useSession() {
       pending = true;
       try {
         const { user } = await request('auth/session', { signal });
-        if (!signal.aborted) setStatus(access(user));
+        if (!signal.aborted) {
+          setNickname(user.login);
+          setStatus(access(user));
+        }
       } catch (error) {
         if (!signal.aborted) setStatus(error.status === 401 ? 'login' : 'offline');
       } finally {
@@ -49,8 +53,9 @@ export function useSession() {
     };
   }, [status]);
 
-  async function login(credentials) {
-    const { user } = await request('auth/login', { body: credentials });
+  async function authenticate(path, credentials) {
+    const { user } = await request(path, { body: credentials });
+    setNickname(user.login);
     setStatus(access(user));
     channel.current?.postMessage('changed');
   }
@@ -71,5 +76,10 @@ export function useSession() {
     if (error.status === 403) setStatus('user');
   }, []);
 
-  return { status, login, logout, retry: () => setStatus('checking'), handleAccessError };
+  return {
+    status, nickname, logout, handleAccessError,
+    login: body => authenticate('auth/login', body),
+    register: body => authenticate('auth/register', body),
+    retry: () => setStatus('checking'),
+  };
 }
