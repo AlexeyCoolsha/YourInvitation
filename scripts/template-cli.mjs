@@ -254,7 +254,7 @@ async function withRegistry(openRegistry, action) {
   try {
     return await action(registry)
   } finally {
-    registry.close()
+    await registry.close()
   }
 }
 
@@ -266,7 +266,7 @@ export async function runTemplateCli(args, {
   cwd = process.cwd(),
   runNpm = runNpmProcess,
   inspectPackage = async (...input) => (await import('../server/src/template-package.mjs')).inspectTemplatePackage(...input),
-  openRegistry = async () => (await import('../server/src/template-registry.mjs')).openTemplateRegistry(),
+  openRegistry = async () => (await import('../server/postgres/template-registry.mjs')).openTemplateRegistry(),
   print = (value) => console.log(typeof value === 'string' ? value : JSON.stringify(value, null, 2)),
 } = {}) {
   const [command, ...input] = args

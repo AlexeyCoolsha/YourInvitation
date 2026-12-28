@@ -1,7 +1,7 @@
 import { createInterface } from 'node:readline/promises'
 import { Writable } from 'node:stream'
-import { openTemplateRegistry } from '../server/src/template-registry.mjs'
-import { ApiError } from '../server/src/auth.mjs'
+import { openTemplateRegistry } from '../server/postgres/template-registry.mjs'
+import { ApiError } from '../server/postgres/auth.mjs'
 
 async function readPassword() {
   if (!process.stdin.isTTY || !process.stdout.isTTY) throw new Error('TTY required')
@@ -27,11 +27,11 @@ if (!['bootstrap', 'create-user', 'revoke'].includes(command) || !login || rest.
   let registry
   try {
     const password = command === 'revoke' ? null : await readPassword()
-    registry = openTemplateRegistry()
-    if (command === 'revoke') console.log('Revoked sessions:', registry.auth.revoke(login))
+    registry = await openTemplateRegistry()
+    if (command === 'revoke') console.log('Revoked sessions:', await registry.auth.revoke(login))
     else console.log(await registry.auth.provision(login, password, command === 'bootstrap' ? 'ADMIN' : 'USER'))
   } catch (error) {
     console.error(error instanceof ApiError ? error.code : 'Account operation failed. Check terminal, login and database.')
     process.exitCode = 1
-  } finally { registry?.close() }
+  } finally { await registry?.close() }
 }

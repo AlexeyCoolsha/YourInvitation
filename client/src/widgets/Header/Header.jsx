@@ -14,7 +14,7 @@ function Header({ navigation, compactOnMobile = false }) {
           <Logo />
           {navigation}
           <div className={styles.actions}>
-            <SessionActions />
+            {import.meta.env.VITE_STATIC_ONLY !== 'true' && <SessionActions />}
             {navigation && <ThemeToggle />}
             <Button as={Link} to="/contacts" className={styles.orderAction}>
               заказать приглашение

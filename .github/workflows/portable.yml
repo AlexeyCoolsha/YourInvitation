@@ -1,0 +1,55 @@
+name: Portable release
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: local_ci_only
+          POSTGRES_DB: invitation_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s
+          --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - name: Verify static Vercel build
+        run: |
+          npm --prefix templates/wedding/wedding-invite ci
+          npm run build:static
+          test -s client/dist/templates/wedding-invite/index.html
+      - run: npm run build
+      - name: Verify standalone install
+        run: |
+          cp -R dist "$RUNNER_TEMP/standalone"
+          cd "$RUNNER_TEMP/standalone"
+          npm ci --prefix server --omit=dev --ignore-scripts
+          DATABASE_URL=postgres://postgres:local_ci_only@127.0.0.1:5432/invitation_test node "$GITHUB_WORKSPACE/deploy/check-dist.mjs" "$PWD" "$RUNNER_TEMP/data"
+      - name: Check offline migration and reject repeated import
+        run: |
+          PGPASSWORD=local_ci_only createdb -h 127.0.0.1 -U postgres migration_test
+          DATABASE_URL=postgres://postgres:local_ci_only@127.0.0.1:5432/migration_test node deploy/check-import.mjs "$RUNNER_TEMP/old"
+      - run: tar -czf invitation.tar.gz dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: invitation-server
+          path: invitation.tar.gz
+          retention-days: 14

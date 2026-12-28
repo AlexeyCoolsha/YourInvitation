@@ -1,5 +1,7 @@
 # Архитектура «Твоего приглашения»
 
+> Обновление 28.12.2026. Рабочий API и CLI используют PostgreSQL через postgres.js. Для запуска задайте DATABASE_URL в окружении. [Установка и перенос данных](DEPLOY.md). Описания SQLite ниже относятся к предыдущей реализации и её тестам. Не применяйте их к рабочему PostgreSQL.
+
 ## Фактический стек
 
 - `client/`: JavaScript/JSX (ESM), React 19, React Router 8, Vite 8, CSS Modules и FSD. Каталог читает реестр через HTTP, карточки открывают версионные Preview на отдельном origin. [Текущий WeddingInvite](invitation-templates.md) собирается своим Vite и не импортируется сайтом.
