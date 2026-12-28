@@ -25,7 +25,9 @@ export default async function handler(req,res) {
     ready ??= initialize().catch(error => { ready = undefined; throw error })
     const serve = await ready
     await serve(req,res)
-  } catch {
+  } catch (error) {
+    const code = String(error?.code ?? '')
+    console.error('API request failed', /^[A-Z0-9_]{2,48}$/.test(code) ? code : 'UNKNOWN')
     if (!res.headersSent) fail(503,'service_unavailable')
     else res.end()
   }
