@@ -4,7 +4,13 @@ import { readFileSync } from 'node:fs'
 
 export async function connect(url) {
   if (!url || !/^postgres(ql)?:\/\//.test(url)) throw new Error('DATABASE_URL is required')
-  const sql = postgres(url, { max: 5, idle_timeout: 20, connect_timeout: 10, prepare: false,
+  const host = new URL(url).hostname
+  const pooler = host.endsWith('.pooler.supabase.com')
+  const tls = pooler ? { ssl: {
+    ca: readFileSync(new URL('./supabase-ca.crt', import.meta.url), 'utf8'),
+    servername: host, rejectUnauthorized: true,
+  } } : {}
+  const sql = postgres(url, { ...tls, max: pooler ? 2 : 5, idle_timeout: 20, connect_timeout: 10, prepare: false,
     types: { safeInteger: { to: 20, from: [20], serialize: String, parse(value) {
       const n = Number(value)
       if (!Number.isSafeInteger(n)) throw new Error('Unsafe integer')

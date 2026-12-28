@@ -35,7 +35,7 @@
   ],
   "functions": {
     "api/handler.mjs": {
-      "includeFiles": "{server/postgres/001.sql,scaffolds/template/manifest.schema.json}"
+      "includeFiles": "{server/postgres/001.sql,server/postgres/supabase-ca.crt,scaffolds/template/manifest.schema.json}"
     }
   }
 }
