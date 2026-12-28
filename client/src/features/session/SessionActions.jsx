@@ -41,8 +41,6 @@ function LoginDialog({ session, dismiss }) {
         ) : (
           <LoginForm login={session.login}>
             <h2 id="login-heading">Вход в аккаунт</h2>
-            {session.status === 'offline' &&
-              <p role="alert">Не удалось проверить сессию. Проверьте подключение и попробуйте войти снова.</p>}
           </LoginForm>
         )}
       </div>
