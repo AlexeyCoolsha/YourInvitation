@@ -8,12 +8,13 @@ import { fileURLToPath } from 'node:url'
 import { parseEnv } from 'node:util'
 import { createInvitationAccess } from './invitation-access.mjs'
 import { createAudit } from './audit.mjs'
-import { createAuth } from './auth.mjs'
+import { createTemplateAdmin } from './template-admin.mjs'
+import { ApiError, createAuth } from './auth.mjs'
 import { createDraftRepository } from './invitation-drafts.mjs'
 import { inspectTemplatePackage } from './template-package.mjs'
 
 const project = fileURLToPath(new URL('../../', import.meta.url))
-const migrations = ['001-template-registry.sql', '002-invitations.sql', '003-sessions.sql', '004-audit.sql']
+const migrations = ['001-template-registry.sql', '002-invitations.sql', '003-sessions.sql', '004-audit.sql', '005-template-audit.sql']
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
 function transaction(db, work) {
@@ -127,13 +128,14 @@ const latestVersion = `JOIN template_versions v ON v.release_order = (
 )`
 const asActive = ({ isActive, ...row }) => ({ ...row, isActive: Boolean(isActive) })
 
-export function openTemplateRegistry({ databasePath, artifactRoot, now } = {}) {
+export function openTemplateRegistry({ databasePath, artifactRoot, releaseInbox, now } = {}) {
   let local = {}
   try {
     local = parseEnv(readFileSync(join(project, '.env'), 'utf8'))
   } catch (error) {
     if (error.code !== 'ENOENT') throw error
   }
+  const inbox = resolve(project, releaseInbox ?? process.env.TEMPLATE_RELEASE_INBOX ?? local.TEMPLATE_RELEASE_INBOX ?? 'storage/releases')
   const dbSetting = databasePath ?? process.env.TEMPLATE_REGISTRY_DB ?? local.TEMPLATE_REGISTRY_DB ?? 'storage/registry.sqlite'
   const root = resolve(project, artifactRoot ?? process.env.TEMPLATE_ARTIFACT_ROOT ?? local.TEMPLATE_ARTIFACT_ROOT ?? 'storage/artifacts')
   if (dbSetting !== ':memory:') mkdirSync(dirname(resolve(project, dbSetting)), { recursive: true })
@@ -159,12 +161,99 @@ export function openTemplateRegistry({ databasePath, artifactRoot, now } = {}) {
       ORDER BY c.sort_order, c.slug, t.id`).all(category ?? null, category ?? null).map(asActive)
   }
 
+  function describe({ manifest: { id, category, version }, checksum }) {
+    const template = db.prepare('SELECT category_id, is_active FROM templates WHERE id = ?').get(id)
+    const categoryId = template?.category_id ?? category
+    const group = db.prepare('SELECT is_active FROM template_categories WHERE slug = ?').get(categoryId)
+    const existing = db.prepare('SELECT checksum FROM template_versions WHERE template_id = ? AND version = ?').get(id, version)
+    const status = !group ? 'unknown_category' : !existing ? 'ready'
+      : existing.checksum === checksum ? 'unchanged' : 'version_conflict'
+    return { status, category: categoryId, active: Boolean(group?.is_active && (template?.is_active ?? true)) }
+  }
+
+  function install({ manifest, schema, defaults, checksum, files }, { category, priceMinor, isActive }, record) {
+    const { id, version } = manifest
+    checkedSlug(id)
+    if (category !== undefined) checkedSlug(category)
+    if (priceMinor !== undefined) checkedInteger(priceMinor, 'priceMinor')
+    if (isActive !== undefined) checkedActive(isActive)
+    const parent = join(root, id)
+    const destination = join(parent, checksum)
+    let stage
+    let installed = false
+    try {
+      return transaction(db, () => {
+        const template = db.prepare('SELECT * FROM templates WHERE id = ?').get(id)
+        const categoryId = checkedSlug(category ?? template?.category_id ?? manifest.category)
+        if (template && (categoryId !== template.category_id
+          || (priceMinor !== undefined && priceMinor !== template.price_minor)
+          || (isActive !== undefined && Number(isActive) !== template.is_active))) {
+          throw new Error(`Template already exists with different catalog metadata: ${id}`)
+        }
+        if (!db.prepare('SELECT 1 FROM template_categories WHERE slug = ?').get(categoryId)) {
+          throw Object.assign(new ApiError(422, 'unknown_category'), { message: `Unknown template category: ${categoryId}` })
+        }
+        const existing = db.prepare('SELECT checksum FROM template_versions WHERE template_id = ? AND version = ?').get(id, version)
+        if (existing && existing.checksum !== checksum) throw Object.assign(new ApiError(409, 'version_conflict'), { message: `Version conflict: ${id}@${version}` })
+        prepareArtifactRoot(root)
+        if (!checkDirectory(parent)) mkdirSync(parent)
+        if (checkDirectory(destination)) {
+          // A previous process may have stopped after rename and before COMMIT.
+          verifyInstalled(destination, files)
+        } else if (existing) {
+          throw new Error(`Registered artifacts are missing for ${id}@${version}`)
+        } else {
+          stage = mkdtempSync(join(root, '.stage-'))
+          for (const { target, relativePath, content } of files) {
+            const path = join(stage, target, relativePath)
+            mkdirSync(dirname(path), { recursive: true })
+            writeFileSync(path, content, { flag: 'wx', flush: true })
+          }
+          renameSync(stage, destination)
+          stage = undefined
+          installed = true
+        }
+        if (existing) {
+          record?.('unchanged')
+          return { id, category: categoryId, version, checksum, status: 'unchanged' }
+        }
+        if (!template) {
+          db.prepare('INSERT INTO templates VALUES (?, ?, ?, ?)')
+            .run(id, categoryId, priceMinor ?? 0, checkedActive(isActive ?? true))
+        }
+        db.prepare(`INSERT INTO template_versions
+          (template_id, version, manifest_json, schema_json, defaults_json, preview_path, published_path, checksum)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?)`)
+          .run(id, version, JSON.stringify(manifest), JSON.stringify(schema), JSON.stringify(defaults),
+            `${id}/${checksum}/preview`, `${id}/${checksum}/published`, checksum)
+        record?.('registered')
+        return { id, category: categoryId, version, checksum, status: 'registered' }
+      })
+    } catch (error) {
+      try {
+        if (stage) rmSync(stage, { recursive: true, force: true })
+        if (installed) {
+          // A competing registrar can adopt the exact snapshot after rollback. Only remove it under the write lock.
+          transaction(db, () => {
+            if (!db.prepare('SELECT 1 FROM template_versions WHERE template_id = ? AND checksum = ?').get(id, checksum)) {
+              rmSync(destination, { recursive: true, force: true })
+            }
+          })
+        }
+      } catch (cleanupError) {
+        throw new AggregateError([error, cleanupError], `${error.message}; artifact cleanup failed: ${cleanupError.message}`)
+      }
+      throw error
+    }
+  }
+
   const write = work => transaction(db, work)
   const audit = createAudit(db, now)
   const auth = createAuth(db, write, audit, now)
   return {
     close: () => db.close(),
     auth,
+    releases: createTemplateAdmin({ inbox, auth, audit, install, describe }),
     invitations: createInvitationAccess(db, auth, write, audit, () => templates({}, true)),
     drafts: createDraftRepository(db, write),
     createCategory({ slug, name, description = '', sortOrder = 0, isActive = true }) {
@@ -198,77 +287,8 @@ export function openTemplateRegistry({ databasePath, artifactRoot, now } = {}) {
       if (!row) return null
       return { root, directory: row.directory, cover: row.cover }
     },
-    registerPackage(packageDir, { category, priceMinor, isActive, requireChecksum = true } = {}) {
-      const { manifest, schema, defaults, checksum, files } = inspectTemplatePackage(packageDir, { requireChecksum })
-      const { id, version } = manifest
-      checkedSlug(id)
-      if (category !== undefined) checkedSlug(category)
-      if (priceMinor !== undefined) checkedInteger(priceMinor, 'priceMinor')
-      if (isActive !== undefined) checkedActive(isActive)
-      const parent = join(root, id)
-      const destination = join(parent, checksum)
-      let stage
-      let installed = false
-      try {
-        return transaction(db, () => {
-          const template = db.prepare('SELECT * FROM templates WHERE id = ?').get(id)
-          const categoryId = checkedSlug(category ?? template?.category_id ?? manifest.category)
-          if (template && (categoryId !== template.category_id
-            || (priceMinor !== undefined && priceMinor !== template.price_minor)
-            || (isActive !== undefined && Number(isActive) !== template.is_active))) {
-            throw new Error(`Template already exists with different catalog metadata: ${id}`)
-          }
-          if (!db.prepare('SELECT 1 FROM template_categories WHERE slug = ?').get(categoryId)) {
-            throw new Error(`Unknown template category: ${categoryId}`)
-          }
-          const existing = db.prepare('SELECT checksum FROM template_versions WHERE template_id = ? AND version = ?').get(id, version)
-          if (existing && existing.checksum !== checksum) throw new Error(`Version conflict: ${id}@${version}`)
-          prepareArtifactRoot(root)
-          if (!checkDirectory(parent)) mkdirSync(parent)
-          if (checkDirectory(destination)) {
-            // A previous process may have stopped after rename and before COMMIT.
-            verifyInstalled(destination, files)
-          } else if (existing) {
-            throw new Error(`Registered artifacts are missing for ${id}@${version}`)
-          } else {
-            stage = mkdtempSync(join(root, '.stage-'))
-            for (const { target, relativePath, content } of files) {
-              const path = join(stage, target, relativePath)
-              mkdirSync(dirname(path), { recursive: true })
-              writeFileSync(path, content, { flag: 'wx', flush: true })
-            }
-            renameSync(stage, destination)
-            stage = undefined
-            installed = true
-          }
-          if (existing) return { id, category: categoryId, version, checksum, status: 'unchanged' }
-          if (!template) {
-            db.prepare('INSERT INTO templates VALUES (?, ?, ?, ?)')
-              .run(id, categoryId, priceMinor ?? 0, checkedActive(isActive ?? true))
-          }
-          db.prepare(`INSERT INTO template_versions
-            (template_id, version, manifest_json, schema_json, defaults_json, preview_path, published_path, checksum)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)`)
-            .run(id, version, JSON.stringify(manifest), JSON.stringify(schema), JSON.stringify(defaults),
-              `${id}/${checksum}/preview`, `${id}/${checksum}/published`, checksum)
-          return { id, category: categoryId, version, checksum, status: 'registered' }
-        })
-      } catch (error) {
-        try {
-          if (stage) rmSync(stage, { recursive: true, force: true })
-          if (installed) {
-            // A competing registrar can adopt the exact snapshot after rollback. Only remove it under the write lock.
-            transaction(db, () => {
-              if (!db.prepare('SELECT 1 FROM template_versions WHERE template_id = ? AND checksum = ?').get(id, checksum)) {
-                rmSync(destination, { recursive: true, force: true })
-              }
-            })
-          }
-        } catch (cleanupError) {
-          throw new AggregateError([error, cleanupError], `${error.message}; artifact cleanup failed: ${cleanupError.message}`)
-        }
-        throw error
-      }
+    registerPackage(packageDir, { requireChecksum = true, ...options } = {}) {
+      return install(inspectTemplatePackage(packageDir, { requireChecksum }), options)
     },
   }
 }

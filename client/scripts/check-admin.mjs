@@ -13,7 +13,8 @@ import { openTemplateRegistry } from '../../server/src/template-registry.mjs';
 
 let time = Date.now();
 const root = mkdtempSync(join(realpathSync.native(tmpdir()), 'panel-'));
-const registry = openTemplateRegistry({ databasePath: ':memory:', artifactRoot: join(root, 'artifacts'), now: () => time });
+const registry = openTemplateRegistry({ databasePath: ':memory:', artifactRoot: join(root, 'artifacts'),
+  releaseInbox: join(root, 'inbox'), now: () => time });
 const proxy = createServer();
 let server, browser;
 try {
@@ -23,6 +24,7 @@ try {
   registry.createCategory({ slug: 'wedding', name: 'Wedding' });
   makeRelease(join(root, 'package'));
   registry.registerPackage(join(root, 'package'));
+  makeRelease(join(root, 'inbox', 'incoming'), '1.1.0');
   proxy.listen(0, '127.0.0.1');
   await once(proxy, 'listening');
   server = await preview({ preview: {
@@ -92,6 +94,17 @@ try {
   await visible('Test invitation');
   assert.equal(await page.locator('li').count(), 1);
   await layout();
+
+  await page.getByRole('link', { name: 'Шаблоны' }).click();
+  await button('Проверить сборку').click();
+  await visible('Example · 1.1.0');
+  await layout();
+  await button('Зарегистрировать').click();
+  await visible('Версия зарегистрирована.');
+  await button('Проверить сборку').click();
+  await button('Зарегистрировать').click();
+  await visible('Версия проверена. Изменений нет.');
+  assert.equal(registry.listPublicTemplates()[0].version, '1.1.0');
 
   time += 28800000;
   await page.evaluate(() => window.dispatchEvent(new Event('focus')));

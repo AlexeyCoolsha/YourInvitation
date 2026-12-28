@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict'
 import { randomBytes } from 'node:crypto'
 import { once } from 'node:events'
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdtempSync, rmSync, writeFileSync, readdirSync } from 'node:fs'
 import { request } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { test } from 'node:test'
+import { makeRelease } from './release-fixture.mjs'
 import { createApiServer } from './http.js'
 import { openTemplateRegistry } from './template-registry.mjs'
 
@@ -17,7 +18,9 @@ async function fixture(t, appOrigin = origin) {
   let time = Date.now()
   const root = mkdtempSync(join(tmpdir(), 'access-'))
   const databasePath = join(root, 'test.sqlite')
-  const registry = openTemplateRegistry({ databasePath, now: () => time })
+  const releaseInbox = join(root, 'releases')
+  const artifactRoot = join(root, 'artifacts')
+  const registry = openTemplateRegistry({ databasePath, releaseInbox, artifactRoot, now: () => time })
   const db = new DatabaseSync(databasePath)
   const errors = []
   const server = createApiServer({ registry, appOrigin, reportError: error => errors.push(error) })
@@ -61,7 +64,7 @@ async function fixture(t, appOrigin = origin) {
     assert.deepEqual(result.body, { user })
     return { cookie: result.cookie, setCookie: result.setCookie, user, credentials: body }
   }
-  return { registry, db, errors, call, account, advance(ms) { time += ms } }
+  return { registry, db, releaseInbox, artifactRoot, errors, call, account, advance(ms) { time += ms } }
 }
 
 test('operator bootstrap, secure cookie, session rotation, logout, expiry and operator revocation', async t => {
@@ -278,4 +281,63 @@ test('only admins see owner choices and creation checks current catalog eligibil
   assert.equal((await call('invitations', create(alice, 'Stale'))).status, 409)
   assert.deepEqual((await call('invitations/' + a.id + '/draft', admin)).body.draft, a)
   assert.equal((await call('invitations', admin)).body.invitations.length, 2)
+})
+
+test('trusted releases require admin, review, immutable versions and atomic audit', async t => {
+  const { call, registry, releaseInbox, artifactRoot, db, account } = await fixture(t)
+  const admin = await account('operator', 'ADMIN')
+  const user = await account('owner')
+  const path = 'admin/releases'
+  const slot = 'incoming'
+  const dir = join(releaseInbox, slot)
+  const post = (body, actor = admin) => ({ method: 'POST', cookie: actor?.cookie, body })
+  const inspect = () => call(path + '/inspect', post({ slot }))
+  const register = (checksum, actor) => call(path + '/register', post({ slot, checksum }, actor))
+  assert.deepEqual((await call(path, admin)).body.slots, [])
+  const first = makeRelease(dir)
+  for (const [actor, code] of [[null, 401], [user, 403]]) {
+    assert.equal((await call(path, actor || {})).status, code)
+    assert.equal((await call(path + '/inspect', post({ slot }, actor))).status, code)
+    assert.equal((await register(first, actor)).status, code)
+  }
+  assert.equal((await call(path + '/inspect', post({ slot: '../incoming' }))).status, 400)
+  assert.equal((await call(path + '/register', post({ slot, checksum: first, path: dir }))).status, 400)
+  assert.equal((await inspect()).body.status, 'unknown_category')
+  assert.equal((await register(first)).status, 422)
+  registry.createCategory({ slug: 'wedding', name: 'Wedding' })
+  const review = (await inspect()).body
+  assert.equal(review.status, 'ready')
+  assert.equal(review.checksum, first)
+  assert.equal(review.builds.length, 2)
+  assert.ok(!JSON.stringify(review).includes('defaults'))
+  assert.equal((await register(first)).body.status, 'registered')
+  assert.equal((await register(first)).body.status, 'unchanged')
+  const draft = registry.drafts.create({ ownerId: user.user.id, title: 'Pinned', templateId: 'example', templateVersion: '1.0.0' })
+  db.prepare("INSERT INTO invitation_publications (invitation_id, revision, protocol_version, data_json) VALUES (?,1,1,'{}')").run(draft.id)
+  db.prepare('INSERT INTO active_publications VALUES (?,1)').run(draft.id)
+  writeFileSync(join(dir, 'dist-preview', 'assets', 'main.js'), 'changed')
+  assert.equal((await inspect()).status, 422)
+  assert.equal((await register(first)).status, 422)
+  rmSync(join(dir, 'checksum.txt'))
+  const conflict = makeRelease(dir, '1.0.0', 'Changed')
+  assert.equal((await inspect()).body.status, 'version_conflict')
+  assert.equal((await register(conflict)).status, 409)
+  rmSync(join(dir, 'checksum.txt'))
+  const second = makeRelease(dir, '1.1.0')
+  assert.equal((await register(first)).body.error, 'package_changed')
+  db.exec(`CREATE TRIGGER fail_log BEFORE INSERT ON audit_events WHEN NEW.result = 'success'
+    BEGIN SELECT RAISE(ABORT, 'audit failure'); END`)
+  assert.equal((await register(second)).status, 500)
+  assert.deepEqual(readdirSync(join(artifactRoot, 'example')), [first])
+  assert.equal((await call('templates')).body.templates[0].version, '1.0.0')
+  db.exec('DROP TRIGGER fail_log')
+  assert.equal((await register(second)).status, 200)
+  assert.equal((await call('templates')).body.templates[0].version, '1.1.0')
+  assert.equal(registry.drafts.read(draft.id).templateVersion, '1.0.0')
+  assert.ok(registry.previewRelease('example', '1.0.0'))
+  assert.equal((await call('invitations/' + draft.id, user)).body.invitation.status, 'published')
+  const events = (await call('audit', admin)).body.events.filter(e => e.action === 'template.register')
+  assert.deepEqual(events.map(e => e.result), ['success', 'failed', 'conflict', 'conflict', 'failed', 'unchanged', 'success', 'failed', 'denied'])
+  assert.equal(events[0].objectId, 'example@1.1.0')
+  assert.equal(events[0].actorId, admin.user.id)
 })

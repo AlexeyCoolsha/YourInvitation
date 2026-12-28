@@ -68,6 +68,15 @@ export function privateApi(registry, appOrigin, previewOrigin) {
       if (!user) throw new ApiError(401, 'unauthenticated')
       return { user }
     }
+    if (path === '/api/admin/releases' && method === 'GET') return registry.releases.list(token)
+    if (path === '/api/admin/releases/inspect' && method === 'POST') {
+      const { slot } = exactFields(await readJson(request, 1024), ['slot'])
+      return registry.releases.inspect(token, slot)
+    }
+    if (path === '/api/admin/releases/register' && method === 'POST') {
+      const input = exactFields(await readJson(request, 1024), ['slot', 'checksum'])
+      return registry.releases.register(token, input)
+    }
     if (path === '/api/admin/options' && method === 'GET') return registry.invitations.options(token)
     if (path === '/api/audit' && method === 'GET') {
       return registry.invitations.history(token, new URL(request.url, site).searchParams)
