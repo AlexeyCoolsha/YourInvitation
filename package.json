@@ -20,7 +20,8 @@
     "template:register": "node scripts/template-cli.mjs template:register",
     "template:list": "node scripts/template-cli.mjs template:list",
     "preview": "node scripts/preview.mjs",
-    "build:client": "npm --prefix client run build"
+    "build:client": "npm --prefix client run build",
+    "build:static": "node scripts/build-static.mjs"
   },
   "workspaces": [
     "client",
