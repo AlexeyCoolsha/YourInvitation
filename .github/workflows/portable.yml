@@ -1,0 +1,35 @@
+name: Portable release
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - name: Verify standalone install
+        run: |
+          cp -R dist "$RUNNER_TEMP/standalone"
+          cd "$RUNNER_TEMP/standalone"
+          npm ci --prefix server --omit=dev --ignore-scripts
+          node "$GITHUB_WORKSPACE/deploy/check-dist.mjs" "$PWD" "$RUNNER_TEMP/data"
+      - run: tar -czf invitation.tar.gz dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: invitation-server
+          path: invitation.tar.gz
+          retention-days: 14
