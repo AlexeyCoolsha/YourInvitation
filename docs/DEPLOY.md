@@ -1,10 +1,10 @@
 # Установка на свой сервер
 
 Node.js 24 LTS и npm. В корне исходников выполните npm ci и npm run build.
-Сборка также устанавливает зависимости свадебного шаблона, проверяет его и запускает API с временной БД.
+Сборка также устанавливает зависимости свадебного шаблона, проверяет его и не требует подключения к базе. Отдельная задача GitHub Actions проверяет архив с PostgreSQL 16.
 Перенесите весь dist в /srv/invitation/dist. Публикуйте только dist/client/public.
 Для полностью статической версии установите VITE_TEMPLATE_CATALOG=legacy и VITE_STATIC_ONLY=true перед сборкой.
-Vercel использует этот режим. Для работы аккаунтов нужен постоянный сервер.
+Для API нужна отдельная PostgreSQL 16+ с правами создания таблиц в выделенной пустой базе. Храните DATABASE_URL вне dist, в закрытом файле /etc/invitation.env с правами 0600. Не передавайте пароль в командной строке.
 
 ## Первый запуск на Linux
 
@@ -13,6 +13,9 @@ Vercel использует этот режим. Для работы аккау�
 
 ```sh
 npm ci --prefix server --omit=dev --ignore-scripts
+set -a
+. /etc/invitation.env
+set +a
 export INVITATION_DATA=/var/lib/invitation
 export APP_ORIGIN=https://invite.example.com
 export PREVIEW_ORIGIN=https://preview.example.com
@@ -40,6 +43,7 @@ After=network.target
 [Service]
 User=invitation
 WorkingDirectory=/srv/invitation/dist
+EnvironmentFile=/etc/invitation.env
 Environment=INVITATION_DATA=/var/lib/invitation
 Environment=APP_ORIGIN=https://invite.example.com
 Environment=PREVIEW_ORIGIN=https://preview.example.com
@@ -51,7 +55,15 @@ WantedBy=multi-user.target
 ```
 
 Уточните путь к Node через command -v node. Остановите ручной запуск, выполните systemctl daemon-reload и systemctl enable --now invitation.
-Перед обновлением остановите службу, сохраните копию всего каталога данных и старой сборки.
+Перед обновлением остановите службу, выполните pg_dump и сохраните копию всего каталога данных и старой сборки.
 Установите зависимости в новой копии dist, замените каталог и запустите службу.
 Миграции применяются автоматически. Для отката восстановите вместе прежние данные и код при остановленной службе.
 Не запускайте bootstrap повторно. Новую версию шаблона регистрируйте отдельно с тем же INVITATION_DATA.
+
+## Перенос со старой SQLite
+
+Остановите запись. Сохраните резервную копию базы версии 006 и соответствующие artifacts. В пустой PostgreSQL с настроенным DATABASE_URL вместо трёх команд инициализации выполните node scripts/import-sqlite.mjs /absolute/path/backup.sqlite. Скопируйте artifacts в INVITATION_DATA/artifacts. Сессии и счётчики попыток не переносятся. Сверьте каталог, вход и черновики до переключения. Не удаляйте исходную БД.
+
+## Vercel
+
+Без DATABASE_URL и APP_ORIGIN публикуются статический каталог и демо, API отвечает 503 и формы входа скрыты. Для подключения задайте в Production DATABASE_URL с проверкой TLS и APP_ORIGIN (точный HTTPS origin без завершающего слеша), затем пересоберите main. Не передавайте строку подключения в VITE_* и не подключайте Preview к боевой базе. Создайте первого администратора командой из dist в приватном терминале с тем же DATABASE_URL. Для файловых поставок и динамических предпросмотров нужен постоянный сервер с отдельным PREVIEW_ORIGIN. На Vercel /api/admin/releases отключён, публичный каталог остаётся статическим. Проверьте /api/health и вход до открытия регистрации.

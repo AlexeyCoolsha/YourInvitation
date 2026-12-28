@@ -43,6 +43,10 @@ jobs:
           cd "$RUNNER_TEMP/standalone"
           npm ci --prefix server --omit=dev --ignore-scripts
           DATABASE_URL=postgres://postgres:local_ci_only@127.0.0.1:5432/invitation_test node "$GITHUB_WORKSPACE/deploy/check-dist.mjs" "$PWD" "$RUNNER_TEMP/data"
+      - name: Check offline migration and reject repeated import
+        run: |
+          PGPASSWORD=local_ci_only createdb -h 127.0.0.1 -U postgres migration_test
+          DATABASE_URL=postgres://postgres:local_ci_only@127.0.0.1:5432/migration_test node deploy/check-import.mjs "$RUNNER_TEMP/old"
       - run: tar -czf invitation.tar.gz dist
       - uses: actions/upload-artifact@v4
         with:
