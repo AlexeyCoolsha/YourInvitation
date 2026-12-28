@@ -20,6 +20,11 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm test
+      - name: Verify static Vercel build
+        run: |
+          npm --prefix templates/wedding/wedding-invite ci
+          VITE_STATIC_ONLY=true VITE_TEMPLATE_CATALOG=legacy npm run build:client && npm --prefix templates/wedding/wedding-invite run build:preview && mkdir -p client/dist/templates && cp -R templates/wedding/wedding-invite/dist-preview client/dist/templates/wedding-invite
+          test -s client/dist/templates/wedding-invite/index.html
       - run: npm run build
       - name: Verify standalone install
         run: |
