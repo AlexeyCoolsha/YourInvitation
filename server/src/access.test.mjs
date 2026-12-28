@@ -262,3 +262,20 @@ test('audit failure rolls back draft and creation, and no success is reported af
   assert.equal((await call(path, edit)).status, 200)
   assert.equal((await call('audit?invitationId=' + a.id, admin)).body.events[0].result, 'success')
 })
+
+test('only admins see owner choices and creation checks current catalog eligibility', async t => {
+  const { db, call, admin, alice, bob, create, a } = await invitationFixture(t)
+  const path = 'admin/options'
+  assert.equal((await call(path)).status, 401)
+  assert.equal((await call(path, alice)).status, 403)
+  const options = (await call(path, admin)).body
+  assert.deepEqual(options.owners, [{ id: alice.user.id, login: 'alice' }, { id: bob.user.id, login: 'bob' }])
+  assert.equal(options.templates[0].version, '1.0.0')
+  assert.deepEqual(a.data, { note: 'private' })
+  assert.equal((await call('invitations', create(admin, 'Bad owner'))).status, 404)
+  db.exec('UPDATE template_categories SET is_active = 0')
+  assert.deepEqual((await call(path, admin)).body.templates, [])
+  assert.equal((await call('invitations', create(alice, 'Stale'))).status, 409)
+  assert.deepEqual((await call('invitations/' + a.id + '/draft', admin)).body.draft, a)
+  assert.equal((await call('invitations', admin)).body.invitations.length, 2)
+})

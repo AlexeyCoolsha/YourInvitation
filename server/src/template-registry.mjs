@@ -165,7 +165,7 @@ export function openTemplateRegistry({ databasePath, artifactRoot, now } = {}) {
   return {
     close: () => db.close(),
     auth,
-    invitations: createInvitationAccess(db, auth, write, audit),
+    invitations: createInvitationAccess(db, auth, write, audit, () => templates({}, true)),
     drafts: createDraftRepository(db, write),
     createCategory({ slug, name, description = '', sortOrder = 0, isActive = true }) {
       checkedSlug(slug)

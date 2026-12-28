@@ -18,7 +18,7 @@ export async function request(path, { body, signal } = {}) {
 }
 
 // Key the consuming component by path to discard the previous page immediately.
-export function useResource(api, path) {
+export function useResource(api, path, keepData = false) {
   const [state, setState] = useState({});
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
@@ -26,13 +26,13 @@ export function useResource(api, path) {
     const { signal } = controller;
     api(path, { signal }).then(
       data => { if (!signal.aborted) setState({ data }); },
-      () => { if (!signal.aborted) setState({ failed: true }); },
+      () => { if (!signal.aborted) setState(old => ({ ...old, failed: true })); },
     );
     return () => controller.abort();
   }, [api, path, attempt]);
 
   function reload() {
-    setState({});
+    if (!keepData) setState({});
     setAttempt(value => value + 1);
   }
   return { ...state, reload };

@@ -68,6 +68,7 @@ export function privateApi(registry, appOrigin, previewOrigin) {
       if (!user) throw new ApiError(401, 'unauthenticated')
       return { user }
     }
+    if (path === '/api/admin/options' && method === 'GET') return registry.invitations.options(token)
     if (path === '/api/audit' && method === 'GET') {
       return registry.invitations.history(token, new URL(request.url, site).searchParams)
     }

@@ -12,7 +12,7 @@ function requireUser(auth, token) {
   return user
 }
 
-function requireAdmin(auth, token) {
+export function requireAdmin(auth, token) {
   const user = requireUser(auth, token)
   if (user.role !== 'ADMIN') throw new ApiError(403, 'forbidden')
   return user
@@ -34,7 +34,7 @@ function translateError(error) {
   }
 }
 
-export function createInvitationAccess(db, auth, transaction, audit) {
+export function createInvitationAccess(db, auth, transaction, audit, activeTemplates) {
   // The service owns the entire write transaction, including the authorization check.
   const drafts = createDraftRepository(db, work => work())
 
@@ -59,13 +59,23 @@ export function createInvitationAccess(db, auth, transaction, audit) {
     return record
   }
 
+  function options(token) {
+    requireAdmin(auth, token)
+    const owners = db.prepare(`SELECT u.id, c.login FROM users u LEFT JOIN credentials c ON u.id = c.user_id
+      WHERE u.role = 'USER' ORDER BY c.login, u.id`).all()
+    return { owners, templates: activeTemplates() }
+  }
+
   function create(body) {
     if (typeof body.ownerId !== 'string' || typeof body.title !== 'string' || body.title.length > 200 ||
         typeof body.templateId !== 'string' || typeof body.templateVersion !== 'string') {
       throw new ApiError(400, 'invalid_invitation')
     }
-    if (!db.prepare('SELECT 1 FROM users WHERE id = ?').get(body.ownerId)) {
+    if (!db.prepare("SELECT 1 FROM users WHERE id = ? AND role = 'USER'").get(body.ownerId)) {
       throw new ApiError(404, 'not_found')
+    }
+    if (!activeTemplates().some(t => t.id === body.templateId && t.version === body.templateVersion)) {
+      throw new ApiError(409, 'inactive_template')
     }
     return drafts.create(body)
   }
@@ -98,5 +108,5 @@ export function createInvitationAccess(db, auth, transaction, audit) {
     return audit.list(query)
   }
 
-  return { list, detail, draft, change, history }
+  return { list, detail, draft, change, history, options }
 }

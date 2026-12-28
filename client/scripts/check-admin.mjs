@@ -2,19 +2,27 @@ import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import { once } from 'node:events';
 import { createServer } from 'node:http';
+import { mkdtempSync, rmSync, realpathSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { makeRelease } from '../../server/src/release-fixture.mjs';
 import { chromium } from 'playwright-core';
 import { preview } from 'vite';
 import { createApiServer } from '../../server/src/http.js';
 import { openTemplateRegistry } from '../../server/src/template-registry.mjs';
 
 let time = Date.now();
-const registry = openTemplateRegistry({ databasePath: ':memory:', now: () => time });
+const root = mkdtempSync(join(realpathSync.native(tmpdir()), 'panel-'));
+const registry = openTemplateRegistry({ databasePath: ':memory:', artifactRoot: join(root, 'artifacts'), now: () => time });
 const proxy = createServer();
 let server, browser;
 try {
   const secret = randomBytes(24).toString('hex');
   await registry.auth.provision('operator', secret, 'ADMIN');
   await registry.auth.provision('owner', secret);
+  registry.createCategory({ slug: 'wedding', name: 'Wedding' });
+  makeRelease(join(root, 'package'));
+  registry.registerPackage(join(root, 'package'));
   proxy.listen(0, '127.0.0.1');
   await once(proxy, 'listening');
   server = await preview({ preview: {
@@ -65,6 +73,26 @@ try {
   await button('Выйти').waitFor();
   await layout();
 
+  await visible('Приглашений пока нет.');
+  await page.route('**/api/invitations', route => route.fulfill({ status: 500, json: {} }), { times: 1 });
+  await button('Обновить список').click();
+  await button('Повторить').click();
+  await visible('Приглашений пока нет.');
+  await label('Название').fill('Test invitation');
+  await page.locator('[name=owner]').selectOption({ label: 'owner' });
+  await page.locator('[name=template]').selectOption('example');
+  await page.route('**/api/invitations', route => route.fulfill({ status: 500, json: {} }), { times: 1 });
+  await button('Создать черновик').click();
+  await page.getByRole('alert').waitFor();
+  assert.equal(await label('Название').inputValue(), 'Test invitation');
+  assert.equal(await page.locator('[name=template]').inputValue(), 'example');
+  await button('Создать черновик').evaluate(el => { el.click(); el.click(); });
+  await visible('Test invitation');
+  await page.reload();
+  await visible('Test invitation');
+  assert.equal(await page.locator('li').count(), 1);
+  await layout();
+
   time += 28800000;
   await page.evaluate(() => window.dispatchEvent(new Event('focus')));
   await visible('Вход в панель');
@@ -81,4 +109,5 @@ try {
   proxy.closeAllConnections();
   proxy.close();
   registry.close();
+  rmSync(root, { recursive: true, force: true });
 }
