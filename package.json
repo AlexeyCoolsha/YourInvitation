@@ -21,7 +21,11 @@
     "template:list": "node scripts/template-cli.mjs template:list",
     "preview": "node scripts/preview.mjs",
     "build:client": "npm --prefix client run build",
-    "build:static": "node scripts/build-static.mjs"
+    "build:static": "node scripts/build-static.mjs",
+    "local": "node scripts/local.mjs",
+    "local:stop": "node scripts/local.mjs stop",
+    "local:admin": "node scripts/local.mjs admin",
+    "local:check": "node scripts/local.mjs check"
   },
   "workspaces": [
     "client",

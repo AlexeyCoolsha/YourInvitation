@@ -1,0 +1,19 @@
+name: your-invitation-local
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: invitation
+      POSTGRES_DB: invitation
+      POSTGRES_PASSWORD: ${INVITATION_LOCAL_PASSWORD:?Use npm run local}
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U invitation -d invitation"]
+      interval: 2s
+      timeout: 3s
+      retries: 45
+volumes:
+  data:
