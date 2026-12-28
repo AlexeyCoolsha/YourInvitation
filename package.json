@@ -30,5 +30,8 @@
   "workspaces": [
     "client",
     "server"
-  ]
+  ],
+  "devDependencies": {
+    "supabase": "^3.8.0"
+  }
 }
