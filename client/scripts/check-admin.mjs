@@ -171,8 +171,64 @@ try {
   await second.close();
   await page.reload();
   await visible('Вход в панель');
+  const panel = page.getByRole('link', { name: 'Админ-панель' });
+  const signIn = page.locator('header').getByRole('button', { name: 'Войти' });
+  const dialog = page.getByRole('dialog', { name: 'Вход в аккаунт' });
+  await page.goto(base + '/about');
+  await signIn.click();
+  await dialog.waitFor();
+  assert.ok(await label('Логин').evaluate(el => el === document.activeElement));
+  await page.keyboard.press('Escape');
+  await dialog.waitFor({ state: 'detached' });
+  assert.ok(await signIn.evaluate(el => el === document.activeElement));
+  await signIn.click();
+  await label('Логин').fill('owner');
+  await label('Пароль').fill('wrong');
+  await page.keyboard.press('Enter');
+  await visible('Проверьте логин и пароль.');
+  assert.equal(await label('Пароль').inputValue(), '');
+  await login('owner');
+  await button('Выйти').waitFor();
+  assert.equal(page.url(), base + '/about');
+  assert.equal(await panel.count(), 0);
+  await page.reload();
+  await button('Выйти').waitFor();
+  assert.equal(await panel.count(), 0);
+  await button('Выйти').click();
+  await signIn.click();
+  await login('operator');
+  await panel.waitFor();
+  assert.equal(page.url(), base + '/about');
+  await page.getByRole('navigation').getByRole('link', { name: 'Главная' }).click();
+  await page.waitForURL(base + '/');
+  await page.reload();
+  await panel.waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [320, 375, 390, 830, 831, 900, 960, 981, 1081, 1161, 1280, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 800 });
+    await panel.waitFor();
+    assert.ok(await page.locator('header .wrapper').evaluate(el => {
+      const bounds = el.getBoundingClientRect();
+      return [...el.querySelectorAll('a,button')].every(item => {
+        const rect = item.getBoundingClientRect();
+        return !rect.width || (rect.left >= bounds.left && rect.right <= bounds.right &&
+          item.scrollWidth <= item.clientWidth + 1);
+      });
+    }), 'Header overflow at ' + width);
+  }
+  await panel.click();
+  await visible('Все приглашения');
+  await page.getByRole('link', { name: 'Твоё приглашение' }).click();
+  await page.waitForURL(base + '/');
+  await panel.waitFor();
+  registry.auth.revoke('operator');
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+  await panel.waitFor({ state: 'detached' });
+  await signIn.click();
+  await dialog.waitFor();
+  await button('Закрыть').click();
   assert.deepEqual(errors, []);
-  console.log('Passed: admin session, direct link, keyboard, role denial, expiry, logout, themes, layout, draft creation, releases and audit.');
+  console.log('Passed: admin session, direct link, keyboard, role denial, expiry, logout, themes, layout, draft creation, releases, audit and role-aware site header.');
 } finally {
   await browser?.close();
   await server?.close();

@@ -17,24 +17,41 @@
 }
 
 @media (max-width: 830px) {
-  .hideOnMobile {
-    display: none;
-  }
+  .compactOnMobile .inner :global(.logo__image) { display: none; }
+  .root.compactOnMobile { padding-block: 8px; }
 
   .root {
     padding-block: 24px;
   }
 
   .inner {
-    justify-content: center;
+    gap: 8px;
+    justify-content: space-between;
   }
 
-  .actions {
+  .actions .orderAction {
     display: none;
   }
 }
 
-@media (min-width: 831px) and (max-width: 960px) {
-  .inner { gap: 8px; }
-  .inner .orderAction { padding-inline: 14px; }
+@media (min-width: 1081px) and (max-width: 1279px) {
+  .inner { gap: 12px; }
+  .inner nav { gap: 24px; }
+  .actions { gap: 10px; }
+}
+
+@media (min-width: 831px) and (max-width: 1080px) {
+  .inner { gap: 6px; }
+  .inner nav { gap: clamp(10px, 1.8vw, 18px); }
+  .inner nav a { font-size: 16px; }
+  .actions { gap: 4px; }
+  .inner .orderAction { padding-inline: 12px; }
+}
+@media (min-width: 831px) and (max-width: 899px) {
+  .inner :global(.logo__image--text) { width: 116px; }
+  .inner nav { gap: 10px; }
+  .inner .orderAction { padding-inline: 8px; }
+}
+@media (max-width: 370px) {
+  .inner :global(.logo__image--text) { width: 116px; }
 }
